@@ -1,24 +1,23 @@
 from a_imports import *
 
-'''
-This follows a Sequential/FeedForwarding flow
-
+'''ez stuff
 '''
 class CNN(nn.Module):
     def __init__(self):
         super().__init__()
-        self.conv1 = nn.Conv2d(in_channels = 1, out_channels = 16, kernel_size = 3, padding = 1, padding_mode = "circular")
-        self.batchnorm1 = nn.BatchNorm2d(16)
-        self.conv2 = nn.Conv2d(16, 32, 3, padding = 1, padding_mode = "circular")
-        self.batchnorm2 = nn.BatchNorm2d(32)
-        self.conv3 = nn.Conv2d(32, 64, 3, padding = 1, padding_mode = "circular")
-        self.batchnorm3 = nn.BatchNorm2d(64)
+        self.conv1 = nn.Conv2d(g_configs.CONV1_IN, g_configs.CONV1_OUT, g_configs.KERNEL_SIZE, padding = g_configs.PADDING, padding_mode = "circular")
+        self.batchnorm1 = nn.BatchNorm2d(g_configs.BATCHNORM_1)
+        self.conv2 = nn.Conv2d(g_configs.CONV2_IN, g_configs.CONV2_OUT, g_configs.KERNEL_SIZE, padding = g_configs.PADDING, padding_mode = "circular")
+        self.batchnorm2 = nn.BatchNorm2d(g_configs.BATCHNORM_2)
+        self.conv3 = nn.Conv2d(g_configs.CONV3_IN, g_configs.CONV3_OUT, g_configs.KERNEL_SIZE, padding = g_configs.PADDING, padding_mode = "circular")
+        self.batchnorm3 = nn.BatchNorm2d(g_configs.BATCHNORM_3)
+
         self.relu = nn.ReLU()
-        self.pool = nn.MaxPool2d(2) # Pooling matrix size is 2x2
+        self.pool = nn.MaxPool2d(g_configs.POOLING_MATRIX_SIZE) # Pooling matrix size is 2x2
         self.GAP = nn.AdaptiveAvgPool2d(1)
-        self.dropout = nn.Dropout(0.3) # 30% samples dropped from a flat vector 
-        self.lin1 = nn.Linear(64, 64)
-        self.lin2 = nn.Linear(64,2)
+        self.dropout = nn.Dropout(g_configs.DROPOUT_RATE) # 30% samples dropped from a flat vector 
+        self.lin1 = nn.Linear(g_configs.LIN1_IN, g_configs.LIN1_OUT)
+        self.lin2 = nn.Linear(g_configs.LIN2_IN, g_configs.LIN2_OUT)
 
     def forward(self, x):
         x = self.conv1(x)
@@ -45,4 +44,27 @@ class CNN(nn.Module):
         
         return x
 
+# Program Completed
+'''
+Model-1:
+3 layers, each having the flow:
+    Convolution --> Batch Normalization --> ReLU (Activation function) --> Pooling
 
+    Followed by Global Average Pooling (GAP) then flattening for the classic NN
+    Then a dropout layer
+    Then the first linearization followed by ReLU and another linearization
+
+    Parameters used in initial model:
+        KERNEL_SIZE = 3
+        PADDING = 1
+        POOLING_MATRIX_SIZE = 2
+        DROPOUT_RATE = 0.3
+        CONV1_IN = 1
+        CONV1_OUT = CONV2_IN = BATCHNORM_1 = 16
+        CONV2_OUT = CONV3_IN = BATCHNORM_2 = 32
+        CONV3_OUT = CONV4_IN = BATCHNORM_3 = 64
+
+        LIN1_IN = 64
+        LIN1_OUT = LIN2_IN = 64
+        LIN2_OUT = LIN3_IN = 2
+'''

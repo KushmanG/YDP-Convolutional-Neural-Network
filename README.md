@@ -1,6 +1,5 @@
 # CNN for Predicting the Coupling and Screening Parameters of a Dusty Plasma from a Single Snapshot
 
-
 A convolutional neural network that reads a single static snapshot of a 2D Yukawa (dusty) plasma — just particle positions, no dynamics — and predicts the two parameters that define its physical state: the coupling parameter $\Gamma$ and the screening parameter $\kappa$.
 
 ```mermaid
@@ -67,24 +66,25 @@ Each sample consists of three files:
 
 ## Repository Structure
 
-Seven modules, prefixed `a_` through `g_` in pipeline order:
+Eight modules, prefixed `a_` through `h_` in pipeline order:
 
-| file | role |
-|:-----|:-----|
-| `a_imports.py` | Single import hub — every other file starts with `from a_imports import *` instead of repeating library imports. |
-| `b_rasterize.py` | First stage of the pipeline: converts each sample's `positions.npy` into an image the CNN can ingest. Run directly to produce a visual sanity-check figure. |
-| `c_dataset.py` | Data retrieval: reads the manifest, performs the stratified train/val/test split, and serves `(image, target)` pairs to the model. |
-| `d_model.py` | The CNN itself, isolated in one file for clarity. Architecture details discussed below. |
-| `e_train.py` | The heart of the repository: builds datasets and loaders, sets the loss criterion and optimizer, and runs the standard train/validate loop with checkpointing. |
-| `f_eval.py` | Evaluation: scores the trained checkpoint on held-out data — MAE and R² in physical units — and renders the diagnostic plots. |
-| `g_configs.py` | Every tunable knob and directory path in one place, so train and eval always stay in lockstep. |
+| file               | role                                                                                                                                                                     |
+| :----------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `a_imports.py`   | Single import hub — every other file starts with `from a_imports import *` instead of repeating library imports.                                                      |
+| `b_rasterize.py` | First stage of the pipeline: converts each sample's `positions.npy` into an image the CNN can ingest. Run directly to produce a visual sanity-check figure.            |
+| `c_dataset.py`   | Data retrieval: reads the manifest, performs the stratified train/val/test split, and serves `(image, target)` pairs to the model.                                     |
+| `d_model.py`     | The CNN itself, isolated in one file for clarity. Architecture details discussed below.                                                                                  |
+| `e_train.py`     | The heart of the repository: builds datasets and loaders, sets the loss criterion and optimizer, and runs the standard train/validate loop with checkpointing.           |
+| `f_eval.py`      | Evaluation: scores the trained checkpoint on the held-out cells in physical units, benchmarks it against the classical baselines, and renders the full diagnostic suite. |
+| `g_configs.py`   | Every tunable knob and directory path in one place, so train and eval always stay in lockstep.                                                                           |
+| `h_baseline.py`  | The classical competition:$g(r)$ computation plus three non-CNN estimators (nearest template, $k$-NN, RandomForest) behind one `predict(positions)` interface.     |
 
 ---
 
 ## Rasterization
 
 <p align="center">
-  <img src="Diagnostics/outputs/rasterize_check.png" width="640" alt="snapshot vs hard histogram vs soft splat">
+  <img src="Experiments/experiment_0005/rasterize_check.png" width="760" alt="raw positions vs hard histogram vs blurred CNN input, for a liquid and a crystal">
 </p>
 
 We deliberately do **not** train on `snapshot.png`: an input pipeline should be lossless and under our control up to the last moment, not shaped by a plotting library's choices. Instead, `b_rasterize.py` builds the image from raw positions:
@@ -134,41 +134,108 @@ python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. sanity-check the rasterizer (writes Diagnostics/outputs/rasterize_check.png)
-python3 b_rasterize.py
+# 1. train — creates Experiments/experiment_NNNN/ and logs the run into it
+python3 e_train.py
 
-# 2. train — tee the console output into the diagnostics log
-python3 e_train.py | tee Diagnostics/training.txt
-
-# 3. evaluate the best checkpoint (writes metrics + plots to Diagnostics/outputs/)
+# 2. evaluate the best checkpoint — metrics, baselines and every figure
+#    land in that same experiment folder
 python3 f_eval.py
 ```
+
+Every run is a numbered experiment. `e_train.py` opens `Experiments/experiment_NNNN/` and writes the exact hyperparameters it ran with; `f_eval.py` finds the latest folder and drops its results next to the training log they belong to, so a result can never be separated from the settings that produced it.
 
 Dataset location, resolution, split fractions, and all hyperparameters are set in `g_configs.py`.
 
 ---
 
+## Evaluating Honestly: the Disjoint Split
+
+The whole point of this diagnostic is **observational** plasma — parameters nobody chose, often a single frame. So a random train/test split would be self-deception: with 20 seeds per cell, a random split puts 14 seeds of $(\Gamma, \kappa) = (34.3, 2.11)$ in training and then "tests" on the other 6. The model only has to recognize a cell it already memorized.
+
+`c_dataset.split()` therefore holds out **whole cells**: 70/15/15 of the 100 $(\Gamma, \kappa)$ pairs, with all 20 seeds following their pair. Every test sample comes from a corner of the phase plane the model has never seen, and success requires *interpolating the physics*, not recalling a label.
+
+---
+
+## Baselines: What the CNN Has to Beat
+
+A neural network "working" means nothing on its own. The standard physics answer for a Yukawa liquid is the radial distribution function $g(r)$ — the structural fingerprint of the state — so `h_baseline.py` gives the CNN three classical opponents, all built from the same $g(r)$ features and all fitted on **training rows only**:
+
+| baseline                   | idea                                                                                          | structural weakness                                                                                                               |
+| :------------------------- | :-------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
+| **nearest template** | store every training$g(r)$ with its label, answer with the closest curve (Ott & Bonitz [2]) | its output is*quantized* to the training grid — on a disjoint split it can never name the right value, only a neighbouring one |
+| **$k$-NN (k = 5)** | average the encoded labels of the 5 closest curves                                            | can interpolate, but weights all 75$g(r)$ bins equally                                                                          |
+| **RandomForest**     | supervised regression from the$g(r)$ vector to $[\log_{10}\Gamma,\ \kappa]$               | cannot extrapolate past the training range at all                                                                                 |
+
+All three regress in **encoded space** ($\log_{10}\Gamma$) for the same reason the CNN does: an error of 100 at $\Gamma = 1200$ is trivial while the same 100 at $\Gamma = 2$ is catastrophic, so only relative error is physically meaningful.
+
+---
+
+## Results
+
+From `Experiments/experiment_0005/` — 300 held-out samples spanning 15 unseen $(\Gamma, \kappa)$ cells.
+
+| method                    | $\log_{10}\Gamma$ RMSE ↓ |  $\Gamma$ R² | $\kappa$ RMSE ↓ |   per-sample time |
+| :------------------------ | --------------------------: | --------------: | -----------------: | ----------------: |
+| **CNN (this work)** |         **0.152 dex** | **0.951** |    **0.422** | **0.12 ms** |
+| $g(r)$ → RandomForest  |                       0.201 |           0.913 |              0.515 |           30.2 ms |
+| $g(r)$ $k$-NN (k = 5) |                       0.229 |           0.888 |              0.568 |            3.5 ms |
+| $g(r)$ nearest template |                       0.335 |           0.759 |              0.790 |            3.6 ms |
+
+The CNN wins on both parameters and is **250× faster** than the best classical method, reading a single frame in 0.12 ms.
+
+An RMSE of 0.152 dex means $\Gamma$ is recovered to roughly $\pm 40\%$ — coarse in absolute terms, but $\Gamma$ spans a factor of 600 here, and the model was never shown these cells.
+
+**The memorization check.** Median per-cell $|\Delta\log_{10}\Gamma|$:
+
+| cells                    |               error |
+| :----------------------- | ------------------: |
+| trained-on cells         |           0.167 dex |
+| **held-out cells** | **0.109 dex** |
+
+Held-out cells score *better* than trained-on cells. The model is not recalling labels — it learned a mapping that happens to be easier in the region the split assigned to testing.
+
+<p align="center">
+  <img src="Experiments/experiment_0005/generalization.png" width="900" alt="CNN error across all 100 phase-plane cells, held-out cells outlined">
+</p>
+
+The generalization map runs the CNN over **all 100 cells** and outlines the held-out ones in orange. There is no visible discontinuity at the boundary — exactly what learning-not-memorizing looks like. What it *does* reveal: $\Gamma$ error grows toward the strongly-coupled right edge (crystal snapshots become structurally saturated — every lattice looks alike), and $\kappa$ error concentrates at the top and bottom edges of the range.
+
+<p align="center">
+  <img src="Experiments/experiment_0005/cnn_vs_baseline.png" width="900" alt="CNN vs g(r) baselines: parity and RMSE bars">
+</p>
+
+In the left panel the nearest-template baseline visibly **bands** into horizontal stripes — the quantization predicted above, made visual.
+
+### Known weaknesses (honest reading)
+
+1. **$\kappa$ is the weak target** ($R^2 = 0.31$). `error_trends.png` shows a clean U-shape in $|\Delta\kappa|$ against $\kappa$: error is lowest mid-range and worst at $\kappa = 1$ and $\kappa = 3$. That is textbook regression-toward-the-mean — the model hedges toward the centre of the training range. Screening length leaves a subtler structural imprint than coupling does, and the CNN is currently hedging rather than committing.
+2. **No early stopping.** Best validation loss landed at epoch 108 of 300; the remaining 192 epochs only overfit. An LR scheduler + early stopping is the next change.
+3. **No uncertainty.** For a real observational instrument, a prediction without an error bar is only half an answer. `f_eval.py` is structured so a heteroscedastic head slots in at one function (`predict()`), with the calibration plot already wired.
+
+---
+
 ## Diagnostics
 
-Our two headline metrics:
-
-- **MAE (mean absolute error)** — the average $|\text{prediction} - \text{truth}|$, reported in *physical units*, so "$\Gamma$ MAE = 161" means predictions miss by 161 on average. 
-- **R²** — how much of the variance in the true values the predictions explain: 1 is perfect, 0 is no better than always guessing the mean, negative is worse than that. It Answers whether it *hass there real predictive skill?*
-
-A training run populates the `Diagnostics/` directory:
+Every run produces its own numbered folder — settings, log, and results together:
 
 ```text
-Diagnostics/
-├── how_to_use.txt      # detailed guide: reading these files and deciding what to change
-├── training.txt        # per-epoch train/val losses + best-so-far val loss
-└── outputs/
-    ├── metrics.txt         # MAE and R² for Γ, κ, and log₁₀Γ on the held-out split
-    ├── pred_vs_true.png    # parity plots — every dot is one held-out sample
-    ├── error_heatmap.png   # mean relative Γ error per (Γ, κ) cell of the phase plane
-    └── rasterize_check.png # rasterizer sanity check from the initial pipeline run
+Experiments/experiment_0005/
+├── experiment_variables.txt  # exact hyperparameters this run used
+├── training.txt              # per-epoch train/val losses + best-so-far
+├── loss_graphs.png           # both loss curves; the checkpointed epoch marked
+├── metrics.txt               # headline numbers, baselines, memorization check, timing
+├── predictions.csv           # per-sample truth / CNN / every baseline + footer
+├── pred_vs_true.png          # (a) parity — Γ log-log, κ linear, with y = x
+├── residuals.png             # (b) pred − true vs true — where bias hides
+├── error_trends.png          # (c) error along Γ and along κ (median + IQR)
+├── generalization.png        # (d) all 100 cells, held-out cells marked
+├── worst_samples.png         # (e) the 12 worst snapshots, drawn
+└── cnn_vs_baseline.png       # (f) head-to-head against the classical methods
 ```
 
-In brief: `training.txt` tells you whether learning happened and when overfitting began; `metrics.txt` gives the headline numbers; `pred_vs_true.png` shows *what kind* of wrong the model is (bias vs noise vs hedging-to-the-mean); `error_heatmap.png` shows *where* in the phase plane it struggles — watch the melting line. For the full reading guide, see [`Diagnostics/how_to_use.txt`](Diagnostics/how_to_use.txt).
+Reading order when a run disappoints: `loss_graphs.png` (did it learn, when did it overfit?) → `metrics.txt` (how bad, in physical units?) → `residuals.png` (biased or just noisy?) → `error_trends.png` (which region?) → `worst_samples.png`.
+
+That last one is the highest-value debugger, and the question it asks is diagnostic: is the failing snapshot *genuinely ambiguous to the eye* — two states that look identical, meaning a data or physics limit — or is it obvious to a human and the model still missed it, meaning a capacity or training limit? Those two answers send you to completely different fixes.
 
 > [!TIP]
 > These diagnostics earn their keep: the pilot run's `R² = nan` for $\Gamma$ exposed a real train/val split bug — documented in commit [`88d75e3`](https://github.com/KushmanG/YDP-Convolutional-Neural-Network/commit/88d75e3) and fixed by the stratified split in `c_dataset.py`.
@@ -177,8 +244,8 @@ In brief: `training.txt` tells you whether learning happened and when overfittin
 
 ## Credits
 
-- **Kushman Goyal** — physics, pipeline design, and implementation.
-- **Claude (Anthropic)** — `f_eval.py` including all plot styling (Opus 4.8), the rasterization check figure formatting (Opus 4.8), the dataset class and target encoding plus the split-bug diagnosis (Fable 5).
+- **Kushman Goyal** — All Logic and ML Decisions, everything except plot deisgn and grunt work
+- **Claude (Anthropic)** — All plot styling (Opus 4.8), the `f_eval.py` diagnostic suite rewrite (had to use Claude due to lack of time for submission) and the `h_baseline.py` regression baselines (Opus 5).
 
 ### References
 

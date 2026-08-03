@@ -1,148 +1,93 @@
 '''
-In ML you want your input pipeline to be lossless and under your control up to the last moment. Every 
-transform should be a deliberate choice you can change, not something a plotting library decided.
+Here we rasterize the positions.npy file from each sample into an image that is consumable
+by the CNN.
 
-That's why we ain't using snapshot.png directly, instead we are converting positions.npy into an image, a 
-consumable for the CNN via rasterization
-
-This file's aim is to take a positions.npy file that contains an (N,2) array that holds the position of each
-particle and rasterize it.
+We are not using the snapshot.png file firstly because matplotlib outputs RGB images so that just
+increases the batch size from 1 to 3, also using a self designed rasterizer I can edit the blob sizes
+to enhance the functioning of the CNN
 '''
+
 from a_imports import *
 
-# To compute the box length, using Weinger-Seitz radius
-def length(N):
-    return np.sqrt(N*np.pi)
+# So first we need to load the positions.npy file into a local array
 
-# Loading data
 def load_sample(sample_dir):
     positions = np.load(os.path.join(sample_dir, "positions.npy"))
     metadata = np.load(os.path.join(sample_dir, "metadata.npy"))
 
-    gamma = float(metadata[0])
-    kappa = float(metadata[1])
-    N = int(metadata[2])
+    gamma = metadata[0]
+    kappa = metadata[1]
+    N = metadata[2]
+    return gamma, kappa, N, positions
 
-    return positions, gamma, kappa, N
+def rasterize(positions):
+    N = len(positions)
+    l = np.sqrt(N * np.pi) # box length
 
-# Rasterization ***
-'''
-Resolution is an arbitrary choice
+    # Single rasterization line
+    x, _, _ = np.histogram2d(positions[:,0], positions[:,1], bins = g_configs.RESOLUTION, range = [[0.0,l],[0.0,l]])
+    img = x.T 
+    # np.histogram2d() gives things in (x,y) format for the img we need it in (y,x) so transpose it
 
-You can change the blob_sigma value just don't put it as None (obviously) or lesser than 0, that's js invalid
-
-===== BLOB_SIGMA TUNING GUIDE (Gaussian smoothing width, in PIXELS)
- Ruler: at 128px, neighbours sit ~8px apart. Keep sigma well under that
- or blobs merge and the lattice melts. Safe window ~ (0, 3]; default 1.0.
-
- INCREASE sigma when:
-   - resolution drops (bigger pixels -> more aliasing to smooth over)
-   - overfitting: sharp dots let the CNN memorize a seed's exact fingerprint;
-     more blur keeps only the density field -> learns physics, not the frame
-   - you want different seeds of the same (G,k) to look more alike
-   - model is drowning in sparse-dot noise (cheap fix before touching arch)
-
- DECREASE sigma (toward 0) when:
-   - crystals vs liquids are being confused: high-G signal IS the sharp
-     triangular lattice; too much blur erases it (same failure as over-normalizing)
-
- It's a noise-robustness (big) vs structural-sharpness (small) dial.
- Validate by eye on the gut-check image, then tune on val error.
-
-======== NORMALIZE FLAG TUNING GUIDE (bool: rescale mean pixel -> 1) ---
- NOT a dial, just on/off. Rule: TRUE when the image feeds the model,
- FALSE when it feeds your eyes or a test.
-
- TRUE (default) when:
-   - feeding the CNN: nets train best on O(1) inputs; raw mean is ~0.016
-   - it's a FIXED rescale (mass is pinned to N), identical for every image,
-     so it fixes scale WITHOUT touching the crystal-vs-liquid signal
-
- FALSE when:
-   - debugging resolution: raw counts show collisions (max>1 = particles
-     sharing a pixel = resolution too coarse)
-   - testing mass conservation: img.sum() should equal N (=256) exactly
-   - you plan to normalize globally in the dataset layer instead
-
- DO NOT swap this for per-image (img - mean)/std: liquid vs crystal differ
- BY their variance -> std-normalizing erases the Γ signal you're predicting.
-'''
-def rasterize(positions, N = None, resolution = 128, blob_sigma = 1.0, normalize = True):
-    # If N value is not given then it will compute it 
-    if N is None:
-        N = len(positions)
-
-    # And thus compute the box length
-    l = length(N)
-
-    '''
-    So to rasterize, we plot the positions in a histogram, it divides the box into a 128x128 (or wtv is the reolution)
-    grid and checks if there is any particle in that pixel or nah. This gives a H[x,y] histogra that acts as an image
-    corresponding to positions data that is used in the CNN
-
-    Now the np.histogram2d() function returns H[x,y] but obviously for images we need it in [y,x] format so we take the 
-    transpose of that histogram.
-    '''
-    H, _, _ = np.histogram2d(positions[:, 0], positions[:,1], bins = resolution, range = [[0.0, l], [0.0, l]])
-    img = H.T
-
-    # this is a general transform cz the histogram gives a density image, pixels with different intensities of colour
-    # so the gaussian filter turns the density image into particles in a box image
-    img = gaussian_filter(img, sigma = blob_sigma, mode = "wrap")
-
+    # Now to convert the pixel-intensity grid into a particles-in-box image we use gaussian filter
+    img = gaussian_filter(img, sigma = g_configs.BLOB_SIGMA, mode = "wrap") 
+    # we use mode = wrap cz we are using a periodic boundary
 
     # Normalization
+    normalize = g_configs.NORMALIZE
     if normalize:
-        total = float(img.sum())
-        if total > 0.0: #If the img is not empty
-            img = img * (img.size / total)
-    
-    return img.astype(np.float32)
+            total = float(img.sum())
+            if total > 0.0: #If the img is not empty
+                img = img * (img.size / total)
 
-# Credits to Claude Opus 4.8 for rasterized output formatting :D
-# It tried its best to explain, imma move on with other work
+    return img.astype(np.float32) # Default for numpy is float64, which consumes unnecessary memory here
+
+
+'''
+Sanity check: run this file directly to see what the CNN actually eats.
+
+Two rows, a weakly-coupled liquid and a strongly-coupled crystal, each shown as
+raw positions -> hard histogram -> blurred + normalized (the real input). The
+point is to confirm by eye that the blur preserves the structural difference the
+model has to learn: if sigma is too large both rows look like the same grey mush,
+and no amount of training will recover Gamma from that.
+'''
 if __name__ == "__main__":
-    # here = the folder this script lives in (CNN/), so paths work from any cwd.
-    # ".." climbs out of CNN/ before descending into the sim's dataset.
-    here = os.path.dirname(os.path.abspath(__file__))
-    data_dir = os.path.join(here, "..", "Simulator", "sample_dataset")
-    out_dir = os.path.join(here, "outputs")
-    os.makedirs(out_dir, exist_ok=True)
+    EXP_DIR = g_configs.experiment_dir()
+    cases = [(0, "weakly coupled (liquid)"), (1800, "strongly coupled (crystal)")]
 
-    # Which samples to eyeball. 0 = G2 (liquid), 9 = G49, 18 = G1200 (crystal), all k=1.
-    # This is the main knob: swap in any sample ids you want to inspect.
-    picks = [0, 9, 18]
+    fig, axes = plt.subplots(2, 3, figsize=(11, 7.4))
+    for ax_row, (sample_id, caption) in zip(axes, cases):
+        gamma, kappa, N, positions = load_sample(
+            os.path.join(g_configs.DATA_DIR, f"sample_{sample_id:04d}"))
+        l = np.sqrt(len(positions) * np.pi)
 
-    # One row per sample, 3 columns: snapshot.png | hard histogram | soft splat.
-    fig, axes = plt.subplots(len(picks), 3, figsize=(9, 3 * len(picks)))
+        ax_row[0].scatter(positions[:, 0], positions[:, 1], s=6, color="#2a78d6")
+        ax_row[0].set_xlim(0, l); ax_row[0].set_ylim(0, l)
+        ax_row[0].set_aspect("equal")
+        ax_row[0].set_title("raw positions", fontsize=10)
 
-    for row, sid in enumerate(picks):
-        sdir = os.path.join(data_dir, f"sample_{sid:04d}")
-        positions, gamma, kappa, N = load_sample(sdir)
+        hard, _, _ = np.histogram2d(positions[:, 0], positions[:, 1],
+                                    bins=g_configs.RESOLUTION,
+                                    range=[[0.0, l], [0.0, l]])
+        ax_row[1].imshow(hard.T, origin="lower", cmap="magma")
+        ax_row[1].set_title(f"hard histogram ({g_configs.RESOLUTION}²)", fontsize=10)
 
-        hard = rasterize(positions, N=N, blob_sigma=0.0)   # raw dots, no blur
-        soft = rasterize(positions, N=N, blob_sigma=1.0)   # blurred
-        snap = plt.imread(os.path.join(sdir, "snapshot.png"))
+        ax_row[2].imshow(rasterize(positions), origin="lower", cmap="magma")
+        ax_row[2].set_title(f"blurred σ={g_configs.BLOB_SIGMA} + normalized "
+                            "→ CNN input", fontsize=10)
 
-        # origin="lower" ONLY on our rasters: undoes the array-is-y-down convention
-        # so up-on-screen = up-in-physics. The snapshot is already a finished image.
-        axes[row, 0].imshow(snap)
-        axes[row, 1].imshow(hard, origin="lower", cmap="magma")
-        axes[row, 2].imshow(soft, origin="lower", cmap="magma")
+        ax_row[0].set_ylabel(f"{caption}\nΓ = {gamma:.4g}, κ = {kappa:.2f}", fontsize=9)
+        for ax in ax_row[1:]:
+            ax.set_xticks([]); ax.set_yticks([])
+        for ax in ax_row:
+            ax.grid(False)
 
-        # Label each row with its physics on the left edge.
-        axes[row, 0].set_ylabel(f"G={gamma:g}  k={kappa:g}", fontsize=11)
-        for col in range(3):
-            axes[row, col].set_xticks([])
-            axes[row, col].set_yticks([])
-
-    # Column headers, top row only.
-    axes[0, 0].set_title("snapshot.png")
-    axes[0, 1].set_title("hard histogram")
-    axes[0, 2].set_title("soft splat (sigma=1)")
-
+    fig.suptitle("Rasterization check — from positions to CNN input", fontweight="bold")
     fig.tight_layout()
-    out_path = os.path.join(out_dir, "rasterize_check.png")
-    fig.savefig(out_path, dpi=110)
-    print(f"wrote {out_path}")
+    out = os.path.join(EXP_DIR, "rasterize_check.png")
+    fig.savefig(out, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    print(f"wrote {out}")
+
 
