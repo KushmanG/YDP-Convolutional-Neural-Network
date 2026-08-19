@@ -152,10 +152,6 @@ Eight modules, prefixed `a_` through `i_` in pipeline order:
 
 ## Rasterization
 
-<p align="center">
-  <img src="Experiments/experiment_0005/rasterize_check.png" width="760" alt="raw positions vs hard histogram vs blurred CNN input, for a liquid and a crystal">
-</p>
-
 We deliberately do **not** train on `snapshot.png` because an input pipeline should be lossless and under our control up to the last moment, not shaped by a plotting library's choices. Instead, `b_rasterize.py` builds the image from raw positions:
 
 1. **2D histogram** — The periodic simulation box (side length $L = \sqrt{\pi N}$, from the Wigner–Seitz normalization) is divided into a `RESOLUTION × RESOLUTION` grid (default 128) and particles are binned into pixels.
