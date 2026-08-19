@@ -1,4 +1,0 @@
-split: test (300 samples)
-gamma     MAE = 110.548   R2 = 0.5641
-kappa     MAE = 0.358664   R2 = 0.5053
-log10g    MAE = 0.204174   R2 = 0.9169

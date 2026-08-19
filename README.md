@@ -1,85 +1,154 @@
-# CNN for Predicting the Coupling and Screening Parameters of a Dusty Plasma from a Single Snapshot
+# CNN for Predicting the Coupling and Screening Parameters of a Dusty Plasma Sample
 
-A convolutional neural network that reads a single static snapshot of a 2D Yukawa (dusty) plasma — just particle positions, no dynamics — and predicts the two parameters that define its physical state: the coupling parameter $\Gamma$ and the screening parameter $\kappa$.
+This is the baseline code for a CNN that can be used to predict Coupling and Screening Parameters of a Dusty Plasma Sample. I call it a "baseline code" because this can be and will be edited in many ways to work better on different types of fata. This CNN uses datasets generated from my YDP-Simulator Physics Engine (One of my pinned github repositories), so when I say "different types of data" it means different N-values and Frames per sample. These different types of data are important because the standard method of predicting Coupling and Screening Parameters for Dusty Plasma, i.e g(r)-fitting, works better when there are more time averaged frames per sample and even better when there are a larger number of particles (great N-value), however, that is very vague description, I want to rigorously verify the physical circumstances and use cases where CNNs/GNNs perform better as compared to the standard algorithm. 
+
+My first aim will be to make a robust CNN that takes only a single Plasma snapshot and infers the Gamma (Coupling parameter) and Kappa (Screening Parameter).
+
+------
+
+## Model Flow
+
+Here is a flowchart representing the Model Architecture we use in the first, most primitive (doesn't mean the smallest) complete version of our CNN:
 
 ```mermaid
 flowchart LR
-    IN["input snapshot<br>1 × 128 × 128"] --> B1
+    IN["Input snapshot<br>1 × 128 × 128<br>1 Channel In"] --> B1
     subgraph B1["Block 1"]
         direction TB
-        C1["Conv 3×3, circular pad"] --> N1["BatchNorm"] --> R1["ReLU"] --> P1["MaxPool 2×2"]
+        CHIN1["1 Channel In"] --> C1["Convolutional Layer with a 3x3 Kernel<br>1 Layer of Circular Padding"] --> N1["16 Chanel In BatchNorm"] --> R1["ReLU activation function"] --> P1["MaxPool with<br>2x2 Pooling Matrix"] --> CHOUT1["16 Channels Out"]
     end
-    B1 --> B2["Block 2"] --> B3["Block 3"]
-    B3 --> GAP["Global Average Pool<br>64 features"]
-    GAP --> FC["Linear 64 → 64<br>ReLU + Dropout"]
-    FC --> OUT["Linear 64 → 2<br>log₁₀Γ , κ"]
+
+    B1 --> B2
+    subgraph B2["Block 2"]
+        direction TB
+        CHIN2["16 Channels In"] --> C2["Convolutional Layer with a 3x3 Kernel<br>1 Layer of Circular Padding"] --> N2["32 Chanel In BatchNorm"] --> R2["ReLU activation function"] --> P2["MaxPool with<br>2x2 Pooling Matrix"] --> CHOUT2["32 Channels Out"]
+    end
+
+    B2 --> B3
+    subgraph B3["Block 3"]
+        direction TB
+        CHIN3["32 Channel In"] --> C3["Convolutional Layer with a 3x3 Kernel<br>1 Layer of Circular Padding"] --> N3["64 Chanel In BatchNorm"] --> R3["ReLU activation function"] --> P3["MaxPool with<br>2x2 Pooling Matrix"] --> CHOUT3["64 Channels Out"]
+    end
+
+    B3 --> GAP["Global Average Pooling<br>Using<br>nn.AdaptiveAvgPool2d(1)"]
+    GAP --> FC["Flatten/Linearize the Output"]
+    FC --> DROP["30% Dropout"]
+    DROP --> LIN1["1st Linear Layer<br>64 → 64"]
+    LIN1 --> RELU["Apply ReLU Activation<br>Function on the<br>Linear Layer"]
+    RELU --> LIN2["2nd Linear Layer<br>64 → 2 outputs"]
+    LIN2 --> OUT["The '2' in the end<br>are the two output values<br>log₁₀Γ , κ"]
 ```
 
-*Blocks 2 and 3 repeat the Block 1 recipe with 32 and 64 channels respectively.*
 
----
+#### Design Choices
+- **Circular padding**: The simulation box is periodic, i.e one particle "exits" from the left, another particle "enters" from the right. So convolutions wrap around exactly as the physics does. A particle at the left edge genuinely neighbors one at the right edge with the help of Circular Padding.
 
-## Motivation
+- **Regression in $\log_{10}\Gamma$**: $\Gamma$ spans three orders of magnitude (2 → 1200). Regressing raw values would let High-$\Gamma$ samples dominate the loss. Log-space makes every decade count equally. 
 
-$\Gamma$ (the ratio of inter-particle potential energy to thermal energy) and $\kappa$ (the ratio of inter-particle spacing to the plasma screening length) together fix essentially everything about a Yukawa system: its structure, its transport coefficients, and its phase — the system freezes from liquid to crystal as $\Gamma$ crosses the melting line $\Gamma_m(\kappa)$.
+- **Global Average Pooling instead of flatten**: With periodic boundaries, absolute position carries no information since the system is translation-invariant, and GAP averages spatial information away which fits perfectly with the periodic boundaries. It also cuts the parameter count drastically, which reduces inference time of the CNN.
 
-The problem is that neither parameter is directly measurable in a dusty-plasma experiment. $\Gamma$ depends on the dust grain charge, which is notoriously difficult to determine, and conventional diagnostics recover the parameters indirectly — by fitting measured pair-correlation functions and velocity data against libraries of reference simulations (Ott & Bonitz 2011 [2]). These methods are non-invasive but data-hungry: they need long, well-tracked particle *trajectories*.
+- **Three blocks with 16/32/64 channels**: These choices are defaults, not optimized choices.
 
-Recent work by Liang, Huang, Lu & Feng (2023) [1] showed that a CNN can recover $\kappa$ and $\Gamma$ from single-particle *dynamics* in both simulations and experiments, and machine learning continues to expand across strongly-coupled dusty plasma research (Mitu et al. 2025 [3]). This project asks the complementary — and cheaper — question:
+- **30% Dropout**: This choice is again a default, not an optimized choice
 
-> **How much of the plasma state can be read from one static frame?**
+-------
 
-A snapshot-only diagnostic would be the fastest possible instrument: no particle tracking, no video, applicable to a single camera exposure, and fast enough to monitor an experiment in real time.
+## How to Run
 
-> [!NOTE]
-> **A note from the developer:** the comments inside the Python files explain the technical and physical reasoning in much more depth than this README. Reading the files in `a_` → `g_` order is the recommended way to understand the pipeline.
+Requires Python 3.11. 
 
----
+From the repository root:
+```bash
+# One Time Setup
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# 1. Train
+python3 e_train.py
+
+# 2. Evaluate the Best Checkpoint 
+python3 h_eval.py
+```
+
+Also make sure to set these arguments for each run (BOTH train and eval.py runs!!)
+
+| Args | What it does | Default |
+|---|---|---|
+| `--data-dir` | Selects the data folder in the datasets/ directory on which the CNN has to be trained and evaluated | datastes/data_27pts |
+| `--epochs` | Set the number of epochs you what the CNN to be trained for | 300 |
+| `--help` | To get to know about the other arguments | cqeoufwou | 
+
+Rest of the arguments are just Model/Rasterization/Data-Split hyperparameter setters, do "python3 e_train.py --help" to get to know about those arguments
+
+Every run is a numbered experiment. `e_train.py` opens `Experiments/experiment_NNNN/` and writes the exact hyperparameters it ran with; `f_eval.py` finds the latest folder and drops its results next to the training log they belong to, so a result can never be separated from the settings that produced it.
+
+Dataset location, resolution, split fractions, and all hyperparameters are set in `i_configs.py` or via CLI Arguments.
+
+-------
 
 ## The Data
 
-Samples are generated by the molecular-dynamics simulator in the sibling `Simulator/` directory (methodology follows Vollmayr-Lee 2020 [4], in the tradition of Rahman 1964 [5]) and are **not tracked in this repository** — regenerate them locally and point `g_configs.py` at the folder.
+Samples are generated by the molecular-dynamics simulator in the sibling `Simulator/` directory (methodology follows Vollmayr-Lee 2020 [4], in the tradition of Rahman 1964 [5]) and are **not tracked in this repository** — regenerate them locally and point `i_configs.py` at the folder.
 
 ```text
 datasets/
-├── data_27pts/          # pilot dataset — 27 samples (3×3 grid × 3 seeds)
-└── data_2000pts/        # first full dataset — 2000 samples
-    ├── manifest.csv     # index: sample_id, gamma, kappa, seed
+├── data_27pts/                                 # Pilot dataset — 27 samples (3×3 grid × 3 seeds)
+├── data_2000pts/                               # First full dataset — 2000 samples
+└── data_5frames_256particles_10x10x20          # Sample data name as per 19/08/26 data naming regime 
+    ├── manifest.csv                            # Index: sample_id, gamma, kappa, seed
     ├── sample_0000/
     ├── sample_0001/
     ├── ...
     └── sample_1999/
-        ├── metadata.npy    # [Γ, κ, N] — the ground truth for this sample
-        ├── positions.npy   # (N, 2) array of every particle's position
-        └── snapshot.png    # rendered view, for human inspection only
+        ├── metadata_t=12s.npy                  # Standard Experiment Time = 60s, 5 frames per sample
+        ├── positions_t=12s.npy   
+        ├── snapshot_t=12s.png  
+        ├── metadata_t=24s.npy
+        ├── positions_t=24s.npy 
+        ├── snapshot_t=24s.png  
+        ├── metadata_t=36s.npy
+        ├── positions_t=36s.npy 
+        ├── snapshot_t=36s.png  
+        ├── metadata_t=48s.npy
+        ├── positions_t=48s.npy 
+        ├── snapshot_t=48s.png  
+        ├── metadata_t=60s.npy  
+        ├── positions_t=60s.npy 
+        └── snapshot_t=60s.png  
+    
 ```
 
-The full dataset covers a 10 × 10 grid of the phase plane — $\Gamma$ log-spaced from 2 to 1200, $\kappa$ linear from 1 to 3 — with 20 independent seeds per cell.
+The full DEFAULT dataset covers a 10 × 10 grid of the phase plane with log-spaced $\Gamma$ from 2 to 1200 and linearly spaced $\kappa$ from 1 to 3 with 20 independent seeds per $\Gamma$-$\kappa$ pair.
 
 Each sample consists of three files:
 
-1. **`metadata.npy`** — three floats: the true $\Gamma$ (coupling parameter), $\kappa$ (screening parameter), and $N$ (particle count). These are the regression targets.
-2. **`positions.npy`** — an $(N, 2)$ array of particle coordinates. This is what gets rasterized and fed to the CNN.
-3. **`snapshot.png`** — purely for human review; the pipeline never touches it.
+1. **`metadata.npy`** — Contain the true $\Gamma$ (coupling parameter), $\kappa$ (screening parameter), and $N$ (particle count).
 
----
+2. **`positions.npy`** — An $(N, 2)$ array of particle coordinates. This is what gets rasterized and fed to the CNN.
+
+3. **`snapshot.png`** — Image of the plasma, only for human review, not generated unless the "--save_snapshots" argument is used in the simulator. Generated using matplotlib scatter plot. CNN doesn't touch this at all btw.
+
+-------
 
 ## Repository Structure
 
-Eight modules, prefixed `a_` through `h_` in pipeline order:
+Eight modules, prefixed `a_` through `i_` in pipeline order:
 
-| file               | role                                                                                                                                                                     |
-| :----------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `a_imports.py`   | Single import hub — every other file starts with `from a_imports import *` instead of repeating library imports.                                                      |
-| `b_rasterize.py` | First stage of the pipeline: converts each sample's `positions.npy` into an image the CNN can ingest. Run directly to produce a visual sanity-check figure.            |
-| `c_dataset.py`   | Data retrieval: reads the manifest, performs the stratified train/val/test split, and serves `(image, target)` pairs to the model.                                     |
-| `d_model.py`     | The CNN itself, isolated in one file for clarity. Architecture details discussed below.                                                                                  |
-| `e_train.py`     | The heart of the repository: builds datasets and loaders, sets the loss criterion and optimizer, and runs the standard train/validate loop with checkpointing.           |
-| `f_eval.py`      | Evaluation: scores the trained checkpoint on the held-out cells in physical units, benchmarks it against the classical baselines, and renders the full diagnostic suite. |
-| `g_configs.py`   | Every tunable knob and directory path in one place, so train and eval always stay in lockstep.                                                                           |
-| `h_baseline.py`  | The classical competition:$g(r)$ computation plus three non-CNN estimators (nearest template, $k$-NN, RandomForest) behind one `predict(positions)` interface.     |
+| file | role |
+| ---------- | ---------- |
+| `a_imports.py`   | Single import hub, contains all libraries/files that are used |
+| `b_rasterize.py` | Converts each sample's `positions.npy` into an image the CNN can ingest |
+| `c_dataset.py`   | Reads the manifest, performs the stratified train/val/test split, and serves `(image, target)` pairs to the model |
+| `d_model.py`     | The CNN itself |
+| `e_train.py`     | Builds datasets and data loaders, sets the loss criterion and optimizer, and runs the train/val loop |
+| `f_eval_comp_.py`| Runs all the computational part of Model Evaluation, loads the model, runs inference and calculates time of inference by CNN |
+| ` g_eval_plots.py` | Holds the code to making all the diagnostic curves/.txt files |
+| ` h_eval.py`  | Only has the main function for model evaluation, runs everything |
+| `i_configs.py`   | Has all variables used around the codebase, also has the argparse function and a function to make a new experiment directory |
 
 ---
+
 
 ## Rasterization
 
@@ -87,130 +156,32 @@ Eight modules, prefixed `a_` through `h_` in pipeline order:
   <img src="Experiments/experiment_0005/rasterize_check.png" width="760" alt="raw positions vs hard histogram vs blurred CNN input, for a liquid and a crystal">
 </p>
 
-We deliberately do **not** train on `snapshot.png`: an input pipeline should be lossless and under our control up to the last moment, not shaped by a plotting library's choices. Instead, `b_rasterize.py` builds the image from raw positions:
+We deliberately do **not** train on `snapshot.png` because an input pipeline should be lossless and under our control up to the last moment, not shaped by a plotting library's choices. Instead, `b_rasterize.py` builds the image from raw positions:
 
-1. **2D histogram** — the periodic simulation box (side length $L = \sqrt{\pi N}$, from the Wigner–Seitz normalization) is divided into a `RESOLUTION × RESOLUTION` grid (default 128) and particles are binned into pixels.
-2. **Gaussian blur** — each particle-dot is smeared into a blob of width `BLOB_SIGMA` (in pixels, default 1.0), with periodic wrap-around matching the box's boundary conditions. This is a tunable noise-robustness ↔ structural-sharpness dial: more blur suppresses seed-specific noise, less blur preserves the sharp lattice signal that distinguishes crystals.
-3. **Fixed normalization** — the image is rescaled so its mean pixel value is 1 (nets train best on order-1 inputs). Crucially this is the *same* rescale for every image — we never per-image standardize, because liquids and crystals differ *by* their variance, and that difference is precisely the $\Gamma$ signal being predicted.
+1. **2D histogram** — The periodic simulation box (side length $L = \sqrt{\pi N}$, from the Wigner–Seitz normalization) is divided into a `RESOLUTION × RESOLUTION` grid (default 128) and particles are binned into pixels.
 
-An extensive tuning guide for both knobs lives in the comments of `b_rasterize.py`.
+2. **Gaussian blur** — Each particle is smeared into a blob of width `BLOB_SIGMA` (in pixels, default 1.0). This is a tunable sharpness dial, more blur suppresses seed specific noise, less blur preserves the sharp lattice signal that distinguishes crystals.
 
----
+3. **Fixed normalization** — The image is rescaled so its mean pixel value is 1.
 
-## The Model
-
-Three convolutional blocks (16 → 32 → 64 channels), each `Conv 3×3 → BatchNorm → ReLU → MaxPool 2×2`, followed by global average pooling and a small linear head that outputs $[\log_{10}\Gamma,\ \kappa]$.
-
-Design choices, and how principled each one actually is:
-
-- **Circular padding** (physics-driven): the simulation box is periodic, so convolutions wrap around exactly as the physics does. A particle at the left edge genuinely neighbors one at the right edge.
-- **Regression in $\log_{10}\Gamma$** (physics-driven): $\Gamma$ spans three orders of magnitude (2 → 1200). Regressing raw values would let high-$\Gamma$ samples dominate the loss; log-space makes every decade count equally. Predictions are decoded back to physical units for evaluation.
-- **Global average pooling instead of flatten** (physics-driven): with periodic boundaries, absolute position carries no information — the system is translation-invariant, and GAP averages spatial information away, matching that symmetry exactly. It also cuts the parameter count drastically, which matters on small datasets.
-- **Three blocks, 16/32/64 channels, hidden width 64** (convention, not validated): standard small-CNN sizing. We have not ablated depth or width; these numbers are honest defaults, not optimized choices.
-- **Dropout 0.3** (convention, not validated): a customary regularization strength, untested against alternatives.
+A guide for tuning Resolution and Gaussian Blur is in the comments of `b_rasterize.py`.
 
 ---
+
 
 ## The Training Loop
 
-`e_train.py` follows the standard PyTorch recipe — per batch: zero gradients → forward → loss → backward → optimizer step — with a validation pass and checkpoint-on-improvement each epoch.
+`e_train.py` follows the standard PyTorch training loop per batch
+```mermaid
+flowchart LR
+    S1["Load Model to Device"] --> S2["Load Images and Targets to the Device"] --> S3["Get predictions from model"] --> S4["Run the zero gradient optimizer"] --> S5["Run the backward pass"] --> S6["Run the Optimizer step"] --> S7["Calculate the Loss"]
+```
+- **Loss: Smooth L1.** 
+- **Optimizer: Adam** 
 
-- **Loss: Smooth L1.** Quadratic near zero (stable, well-behaved gradients when close), linear for large errors (a single bad snapshot cannot dominate a batch the way it would under MSE).
-- **Optimizer: Adam** with default parameters and mild weight decay.
-
-Both choices follow Liang et al. [1], who used exactly this pairing (Smooth L1 + default Adam) for CNN-based $\kappa$ regression in dusty plasmas, and on reflection the robustness argument applies directly to our use case, so we adopted it.
+Both choices follow Liang et al. [1], who used exactly this pairing (Smooth L1 + default Adam) for CNN-based $\kappa$ regression in dusty plasmas. As we improve the model the Loss function and Optimizer may change
 
 Running the script prints per-epoch train/validation losses and saves the best-on-validation weights to `checkpoints/best.pt`.
-
----
-
-## How to Run
-
-Requires Python 3.11. From the repository root:
-
-```bash
-# one-time setup
-python3.11 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-
-# 1. train — creates Experiments/experiment_NNNN/ and logs the run into it
-python3 e_train.py
-
-# 2. evaluate the best checkpoint — metrics, baselines and every figure
-#    land in that same experiment folder
-python3 f_eval.py
-```
-
-Every run is a numbered experiment. `e_train.py` opens `Experiments/experiment_NNNN/` and writes the exact hyperparameters it ran with; `f_eval.py` finds the latest folder and drops its results next to the training log they belong to, so a result can never be separated from the settings that produced it.
-
-Dataset location, resolution, split fractions, and all hyperparameters are set in `g_configs.py`.
-
----
-
-## Evaluating Honestly: the Disjoint Split
-
-The whole point of this diagnostic is **observational** plasma — parameters nobody chose, often a single frame. So a random train/test split would be self-deception: with 20 seeds per cell, a random split puts 14 seeds of $(\Gamma, \kappa) = (34.3, 2.11)$ in training and then "tests" on the other 6. The model only has to recognize a cell it already memorized.
-
-`c_dataset.split()` therefore holds out **whole cells**: 70/15/15 of the 100 $(\Gamma, \kappa)$ pairs, with all 20 seeds following their pair. Every test sample comes from a corner of the phase plane the model has never seen, and success requires *interpolating the physics*, not recalling a label.
-
----
-
-## Baselines: What the CNN Has to Beat
-
-A neural network "working" means nothing on its own. The standard physics answer for a Yukawa liquid is the radial distribution function $g(r)$ — the structural fingerprint of the state — so `h_baseline.py` gives the CNN three classical opponents, all built from the same $g(r)$ features and all fitted on **training rows only**:
-
-| baseline                   | idea                                                                                          | structural weakness                                                                                                               |
-| :------------------------- | :-------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
-| **nearest template** | store every training$g(r)$ with its label, answer with the closest curve (Ott & Bonitz [2]) | its output is*quantized* to the training grid — on a disjoint split it can never name the right value, only a neighbouring one |
-| **$k$-NN (k = 5)** | average the encoded labels of the 5 closest curves                                            | can interpolate, but weights all 75$g(r)$ bins equally                                                                          |
-| **RandomForest**     | supervised regression from the$g(r)$ vector to $[\log_{10}\Gamma,\ \kappa]$               | cannot extrapolate past the training range at all                                                                                 |
-
-All three regress in **encoded space** ($\log_{10}\Gamma$) for the same reason the CNN does: an error of 100 at $\Gamma = 1200$ is trivial while the same 100 at $\Gamma = 2$ is catastrophic, so only relative error is physically meaningful.
-
----
-
-## Results
-
-From `Experiments/experiment_0005/` — 300 held-out samples spanning 15 unseen $(\Gamma, \kappa)$ cells.
-
-| method                    | $\log_{10}\Gamma$ RMSE ↓ |  $\Gamma$ R² | $\kappa$ RMSE ↓ |   per-sample time |
-| :------------------------ | --------------------------: | --------------: | -----------------: | ----------------: |
-| **CNN (this work)** |         **0.152 dex** | **0.951** |    **0.422** | **0.12 ms** |
-| $g(r)$ → RandomForest  |                       0.201 |           0.913 |              0.515 |           30.2 ms |
-| $g(r)$ $k$-NN (k = 5) |                       0.229 |           0.888 |              0.568 |            3.5 ms |
-| $g(r)$ nearest template |                       0.335 |           0.759 |              0.790 |            3.6 ms |
-
-The CNN wins on both parameters and is **250× faster** than the best classical method, reading a single frame in 0.12 ms.
-
-An RMSE of 0.152 dex means $\Gamma$ is recovered to roughly $\pm 40\%$ — coarse in absolute terms, but $\Gamma$ spans a factor of 600 here, and the model was never shown these cells.
-
-**The memorization check.** Median per-cell $|\Delta\log_{10}\Gamma|$:
-
-| cells                    |               error |
-| :----------------------- | ------------------: |
-| trained-on cells         |           0.167 dex |
-| **held-out cells** | **0.109 dex** |
-
-Held-out cells score *better* than trained-on cells. The model is not recalling labels — it learned a mapping that happens to be easier in the region the split assigned to testing.
-
-<p align="center">
-  <img src="Experiments/experiment_0005/generalization.png" width="900" alt="CNN error across all 100 phase-plane cells, held-out cells outlined">
-</p>
-
-The generalization map runs the CNN over **all 100 cells** and outlines the held-out ones in orange. There is no visible discontinuity at the boundary — exactly what learning-not-memorizing looks like. What it *does* reveal: $\Gamma$ error grows toward the strongly-coupled right edge (crystal snapshots become structurally saturated — every lattice looks alike), and $\kappa$ error concentrates at the top and bottom edges of the range.
-
-<p align="center">
-  <img src="Experiments/experiment_0005/cnn_vs_baseline.png" width="900" alt="CNN vs g(r) baselines: parity and RMSE bars">
-</p>
-
-In the left panel the nearest-template baseline visibly **bands** into horizontal stripes — the quantization predicted above, made visual.
-
-### Known weaknesses (honest reading)
-
-1. **$\kappa$ is the weak target** ($R^2 = 0.31$). `error_trends.png` shows a clean U-shape in $|\Delta\kappa|$ against $\kappa$: error is lowest mid-range and worst at $\kappa = 1$ and $\kappa = 3$. That is textbook regression-toward-the-mean — the model hedges toward the centre of the training range. Screening length leaves a subtler structural imprint than coupling does, and the CNN is currently hedging rather than committing.
-2. **No early stopping.** Best validation loss landed at epoch 108 of 300; the remaining 192 epochs only overfit. An LR scheduler + early stopping is the next change.
-3. **No uncertainty.** For a real observational instrument, a prediction without an error bar is only half an answer. `f_eval.py` is structured so a heteroscedastic head slots in at one function (`predict()`), with the calibration plot already wired.
 
 ---
 
@@ -220,32 +191,19 @@ Every run produces its own numbered folder — settings, log, and results togeth
 
 ```text
 Experiments/experiment_0005/
-├── experiment_variables.txt  # exact hyperparameters this run used
-├── training.txt              # per-epoch train/val losses + best-so-far
-├── loss_graphs.png           # both loss curves; the checkpointed epoch marked
-├── metrics.txt               # headline numbers, baselines, memorization check, timing
-├── predictions.csv           # per-sample truth / CNN / every baseline + footer
-├── pred_vs_true.png          # (a) parity — Γ log-log, κ linear, with y = x
-├── residuals.png             # (b) pred − true vs true — where bias hides
-├── error_trends.png          # (c) error along Γ and along κ (median + IQR)
-├── generalization.png        # (d) all 100 cells, held-out cells marked
-├── worst_samples.png         # (e) the 12 worst snapshots, drawn
-└── cnn_vs_baseline.png       # (f) head-to-head against the classical methods
+├── experiment_parameters.txt       # All hyperparameters this run used
+├── inferences.txt                  # Self written inferences from the diagnostics
+├── loss_curves.png                 # A plot that graphically represents training and validation loss
+├── Metrics.txt                     # Error rates, Memorization check, timing
+├── predictions.csv                 # Table of True values vs CNN predictions per sample
+└── Predictions_vs_True.png         # Parity plot showing error, greater error means greater distance from y = x
 ```
 
-Reading order when a run disappoints: `loss_graphs.png` (did it learn, when did it overfit?) → `metrics.txt` (how bad, in physical units?) → `residuals.png` (biased or just noisy?) → `error_trends.png` (which region?) → `worst_samples.png`.
+------
+## Author
 
-That last one is the highest-value debugger, and the question it asks is diagnostic: is the failing snapshot *genuinely ambiguous to the eye* — two states that look identical, meaning a data or physics limit — or is it obvious to a human and the model still missed it, meaning a capacity or training limit? Those two answers send you to completely different fixes.
+**Kushman Goyal**: Sophomore student at International Institute of Information Technology, Bangalore persuing Bachelors in Computer Science and Engineering
 
-> [!TIP]
-> These diagnostics earn their keep: the pilot run's `R² = nan` for $\Gamma$ exposed a real train/val split bug — documented in commit [`88d75e3`](https://github.com/KushmanG/YDP-Convolutional-Neural-Network/commit/88d75e3) and fixed by the stratified split in `c_dataset.py`.
-
----
-
-## Credits
-
-- **Kushman Goyal** — All Logic and ML Decisions, everything except plot deisgn and grunt work
-- **Claude (Anthropic)** — All plot styling (Opus 4.8), the `f_eval.py` diagnostic suite rewrite (had to use Claude due to lack of time for submission) and the `h_baseline.py` regression baselines (Opus 5).
 
 ### References
 

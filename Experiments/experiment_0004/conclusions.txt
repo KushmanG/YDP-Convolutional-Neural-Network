@@ -1,4 +1,0 @@
-1. CNN has a major advantage over g(r) for single snapshot analysis without any refinement 
-2. WHy tf is val loss so volatile?
-3. High gamma High Kappa region shows maximum error, however in some previous runs using the same
-   set of variables, Low Gamma Low Kappa regions had higher error rate.. why is it discrete?

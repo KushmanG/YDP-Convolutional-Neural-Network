@@ -3,8 +3,4 @@ __pycache__/
 datasets/
 .DS_Store
 checkpoints/
-COMMIT_NOTES.md
-xrasterize.py
-xdataset.py
-xCOMMITNOTES.txt
-eval.py
+/aLegacyCode/

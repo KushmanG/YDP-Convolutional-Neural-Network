@@ -5,19 +5,19 @@ from a_imports import *
 class CNN(nn.Module):
     def __init__(self):
         super().__init__()
-        self.conv1 = nn.Conv2d(g_configs.CONV1_IN, g_configs.CONV1_OUT, g_configs.KERNEL_SIZE, padding = g_configs.PADDING, padding_mode = "circular")
-        self.batchnorm1 = nn.BatchNorm2d(g_configs.BATCHNORM_1)
-        self.conv2 = nn.Conv2d(g_configs.CONV2_IN, g_configs.CONV2_OUT, g_configs.KERNEL_SIZE, padding = g_configs.PADDING, padding_mode = "circular")
-        self.batchnorm2 = nn.BatchNorm2d(g_configs.BATCHNORM_2)
-        self.conv3 = nn.Conv2d(g_configs.CONV3_IN, g_configs.CONV3_OUT, g_configs.KERNEL_SIZE, padding = g_configs.PADDING, padding_mode = "circular")
-        self.batchnorm3 = nn.BatchNorm2d(g_configs.BATCHNORM_3)
+        self.conv1 = nn.Conv2d(i_configs.CONV1_IN, i_configs.CONV1_OUT, i_configs.KERNEL_SIZE, padding = i_configs.PADDING, padding_mode = "circular")
+        self.batchnorm1 = nn.BatchNorm2d(i_configs.BATCHNORM_1)
+        self.conv2 = nn.Conv2d(i_configs.CONV2_IN, i_configs.CONV2_OUT, i_configs.KERNEL_SIZE, padding = i_configs.PADDING, padding_mode = "circular")
+        self.batchnorm2 = nn.BatchNorm2d(i_configs.BATCHNORM_2)
+        self.conv3 = nn.Conv2d(i_configs.CONV3_IN, i_configs.CONV3_OUT, i_configs.KERNEL_SIZE, padding = i_configs.PADDING, padding_mode = "circular")
+        self.batchnorm3 = nn.BatchNorm2d(i_configs.BATCHNORM_3)
 
         self.relu = nn.ReLU()
-        self.pool = nn.MaxPool2d(g_configs.POOLING_MATRIX_SIZE) # Pooling matrix size is 2x2
+        self.pool = nn.MaxPool2d(i_configs.POOLING_MATRIX_SIZE) # Pooling matrix size is 2x2
         self.GAP = nn.AdaptiveAvgPool2d(1)
-        self.dropout = nn.Dropout(g_configs.DROPOUT_RATE) # 30% samples dropped from a flat vector 
-        self.lin1 = nn.Linear(g_configs.LIN1_IN, g_configs.LIN1_OUT)
-        self.lin2 = nn.Linear(g_configs.LIN2_IN, g_configs.LIN2_OUT)
+        self.dropout = nn.Dropout(i_configs.DROPOUT_RATE) # 30% samples dropped from a flat vector 
+        self.lin1 = nn.Linear(i_configs.LIN1_IN, i_configs.LIN1_OUT)
+        self.lin2 = nn.Linear(i_configs.LIN2_IN, i_configs.LIN2_OUT)
 
     def forward(self, x):
         x = self.conv1(x)

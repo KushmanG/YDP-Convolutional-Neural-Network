@@ -9,9 +9,11 @@ import csv
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
-import g_configs
+from matplotlib.colors import LinearSegmentedColormap
+import random
+import argparse
+
+import i_configs
 from d_model import CNN
 from c_dataset import read_manifest, split, dataset, decode, encode
-from matplotlib.colors import LinearSegmentedColormap
-from torch.utils.data import DataLoader
-import random
+

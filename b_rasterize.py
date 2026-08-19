@@ -25,16 +25,16 @@ def rasterize(positions):
     l = np.sqrt(N * np.pi) # box length
 
     # Single rasterization line
-    x, _, _ = np.histogram2d(positions[:,0], positions[:,1], bins = g_configs.RESOLUTION, range = [[0.0,l],[0.0,l]])
+    x, _, _ = np.histogram2d(positions[:,0], positions[:,1], bins = i_configs.RESOLUTION, range = [[0.0,l],[0.0,l]])
     img = x.T 
     # np.histogram2d() gives things in (x,y) format for the img we need it in (y,x) so transpose it
 
     # Now to convert the pixel-intensity grid into a particles-in-box image we use gaussian filter
-    img = gaussian_filter(img, sigma = g_configs.BLOB_SIGMA, mode = "wrap") 
+    img = gaussian_filter(img, sigma = i_configs.BLOB_SIGMA, mode = "wrap") 
     # we use mode = wrap cz we are using a periodic boundary
 
     # Normalization
-    normalize = g_configs.NORMALIZE
+    normalize = i_configs.NORMALIZE
     if normalize:
             total = float(img.sum())
             if total > 0.0: #If the img is not empty
@@ -53,13 +53,13 @@ model has to learn: if sigma is too large both rows look like the same grey mush
 and no amount of training will recover Gamma from that.
 '''
 if __name__ == "__main__":
-    EXP_DIR = g_configs.experiment_dir()
+    EXP_DIR = i_configs.experiment_dir()
     cases = [(0, "weakly coupled (liquid)"), (1800, "strongly coupled (crystal)")]
 
     fig, axes = plt.subplots(2, 3, figsize=(11, 7.4))
     for ax_row, (sample_id, caption) in zip(axes, cases):
         gamma, kappa, N, positions = load_sample(
-            os.path.join(g_configs.DATA_DIR, f"sample_{sample_id:04d}"))
+            os.path.join(i_configs.DATA_DIR, f"sample_{sample_id:04d}"))
         l = np.sqrt(len(positions) * np.pi)
 
         ax_row[0].scatter(positions[:, 0], positions[:, 1], s=6, color="#2a78d6")
@@ -68,13 +68,13 @@ if __name__ == "__main__":
         ax_row[0].set_title("raw positions", fontsize=10)
 
         hard, _, _ = np.histogram2d(positions[:, 0], positions[:, 1],
-                                    bins=g_configs.RESOLUTION,
+                                    bins=i_configs.RESOLUTION,
                                     range=[[0.0, l], [0.0, l]])
         ax_row[1].imshow(hard.T, origin="lower", cmap="magma")
-        ax_row[1].set_title(f"hard histogram ({g_configs.RESOLUTION}²)", fontsize=10)
+        ax_row[1].set_title(f"hard histogram ({i_configs.RESOLUTION}²)", fontsize=10)
 
         ax_row[2].imshow(rasterize(positions), origin="lower", cmap="magma")
-        ax_row[2].set_title(f"blurred σ={g_configs.BLOB_SIGMA} + normalized "
+        ax_row[2].set_title(f"blurred σ={i_configs.BLOB_SIGMA} + normalized "
                             "→ CNN input", fontsize=10)
 
         ax_row[0].set_ylabel(f"{caption}\nΓ = {gamma:.4g}, κ = {kappa:.2f}", fontsize=9)

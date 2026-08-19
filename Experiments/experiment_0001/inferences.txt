@@ -1,0 +1,28 @@
+Experiment: experiment_0001
+Performed using mps device
+Date: 2026-08-18 14:23
+Data Used: data_2000pts
+
+Problems Identified:
+
+1. Train Loss curve decays gracefully but Val Loss curve is very volatile
+
+2. Median |Δ(log10 Γ)| per cell for Train only cells is 69.8952 decades and for Held out cells is 16.8687 decades
+   the difference being pretty large
+
+3. Minimum Val Loss attained while only 62.25% through the eval process
+
+4. I forgor making the predictions.csv function so one small inference is missing but we ball
+
+
+Model Rating: 4/10 (Personal feelings, no real metric) [Awful results but like, first properly working v2 prototype so I'm kinda happy with it]
+
+Inferences:
+
+2 --> Turns out my code is returning the c[0] i.e gamma value not Median |Δ(log10 Γ)| so it is not a very 
+      accurate metric, ignored for now [Mild Flaw, not in CNN]
+
+3 --> Reassuring, good thing, the only problem is the Eval Loss Volatility
+
+1 --> MAJOR FLAW, CNN tweak: To do after checking diagnostics from next experiment after the minor big fixes
+

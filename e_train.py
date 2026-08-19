@@ -1,49 +1,91 @@
 from a_imports import *
 
+
 # Get all the data from manifest
-rows = read_manifest(g_configs.MANIFEST)
+rows = read_manifest(i_configs.MANIFEST)
 train_rows, val_rows, test_rows = split(rows)
 
 # Make dataset and data loaders
-train_dataset = dataset(train_rows, g_configs.DATA_DIR, augment = True)
-val_dataset = dataset(val_rows, g_configs.DATA_DIR, augment = False)
+train_dataset = dataset(train_rows, i_configs.DATA_DIR, augment = True)
+val_dataset = dataset(val_rows, i_configs.DATA_DIR, augment = False)
 
-train_loader = DataLoader(train_dataset, batch_size = g_configs.BATCH_SIZE, shuffle = True)
-val_loader = DataLoader(val_dataset, batch_size = g_configs.BATCH_SIZE, shuffle = False)
+train_loader = DataLoader(train_dataset, batch_size = i_configs.BATCH_SIZE, shuffle = True)
+val_loader = DataLoader(val_dataset, batch_size = i_configs.BATCH_SIZE, shuffle = False)
 
 # Load CNN
-model = CNN().to(g_configs.DEVICE)
+model = CNN().to(i_configs.DEVICE)
 
 # Using Smooth L1 Loss criterion 
 criterion = nn.SmoothL1Loss()
 
 # Using Adam Optimizer 
-optimizer = torch.optim.Adam(model.parameters(), lr=g_configs.LR, weight_decay=g_configs.WEIGHT_DECAY)
+optimizer = torch.optim.Adam(model.parameters(), lr=i_configs.LR, weight_decay=i_configs.WEIGHT_DECAY)
 
 # Make the checkpoint dir
-os.makedirs(g_configs.CKPT_DIR, exist_ok = True)
+os.makedirs(i_configs.CKPT_DIR, exist_ok = True)
+
 
 # Every run is an experiment: make Experimntss/experiment_NNNN/ for this one
-EXP_DIR = g_configs.experiment_dir(new = True)
-print(f"Logging this run to {EXP_DIR}")
+current_experiment_dir = i_configs.experiment_dir(new = True)
+print(f"Logging this run to {current_experiment_dir}")
 
-# Store every variable as it was for THIS run, so that I can review what variables caused flaws
-with open(os.path.join(EXP_DIR, "experiment_variables.txt"), "w") as f:
-    f.write(f"experiment: {os.path.basename(EXP_DIR)}\n")
-    f.write(f"date: {time.strftime('%Y-%m-%d %H:%M')}\n")
-    f.write(f"data: {os.path.basename(g_configs.DATA_DIR)}\n")
-    f.write(f"samples: train = {len(train_dataset)}, val = {len(val_dataset)}, test = {len(test_rows)}\n\n")
-    f.write(f"RESOLUTION   = {g_configs.RESOLUTION}\n")
-    f.write(f"BLOB_SIGMA   = {g_configs.BLOB_SIGMA}\n")
-    f.write(f"TRAIN_FRAC   = {g_configs.TRAIN_FRAC}\n")
-    f.write(f"VAL_FRAC     = {g_configs.VAL_FRAC}\n")
-    f.write(f"BATCH_SIZE   = {g_configs.BATCH_SIZE}\n")
-    f.write(f"LR           = {g_configs.LR}\n")
-    f.write(f"WEIGHT_DECAY = {g_configs.WEIGHT_DECAY}\n")
-    f.write(f"EPOCHS       = {g_configs.EPOCHS}\n")
-    f.write(f"DEVICE       = {g_configs.DEVICE}\n")
+LOG_PATH = os.path.join(current_experiment_dir, "training.txt")
 
-LOG_PATH = os.path.join(EXP_DIR, "training.txt")
+''' 
+TO EDIT THE experiment_parameters.txt FILE in the experiment output folder
+'''
+experiment_parameters_path = os.path.join(current_experiment_dir, "experiment_parameters.txt")
+with open(experiment_parameters_path, "w") as f:
+    f.write(f"Experiment: {os.path.basename(current_experiment_dir)}\n")
+    f.write(f"Performed using {i_configs.DEVICE} device\n")
+    f.write(f"Date: {time.strftime('%Y-%m-%d %H:%M')}\n")
+    f.write(f"Data Used: {os.path.basename(i_configs.DATA_DIR)}\n\n")
+
+    f.write(f"Samples:\n   Train fraction = {i_configs.TRAIN_FRAC}\n   Val fraction = {i_configs.VAL_FRAC}\n   Test fraction = {1 - i_configs.TRAIN_FRAC - i_configs.VAL_FRAC}\n\n")
+    f.write("Rasterization Parameters:\n")
+    f.write(f"Resolution   = {i_configs.RESOLUTION}\n")
+    f.write(f"Sigma        = {i_configs.BLOB_SIGMA}\n")
+    f.write(f"Normalize    = {i_configs.NORMALIZE}\n\n")
+
+    f.write("Training Parameters:\n")
+    f.write(f"Batch Size    = {i_configs.BATCH_SIZE}\n")
+    f.write(f"Learning Rate = {i_configs.LR}\n")
+    f.write(f"Weight Decay  = {i_configs.WEIGHT_DECAY}\n")
+    f.write(f"Epochs        = {i_configs.EPOCHS}\n\n")
+    
+    f.write("Model Parameters:\n")
+    f.write(f"Kernel Size    = {i_configs.KERNEL_SIZE}\n")
+    f.write(f"Padding        = {i_configs.PADDING}\n")
+    f.write(f"Pooling Matrix = {i_configs.POOLING_MATRIX_SIZE}\n")
+    f.write(f"Dropout Rate   = {i_configs.DROPOUT_RATE}\n\n")
+
+    f.write(f"Number of Inputs and Outputs for each Convolutional Layer:\n")
+    f.write(f"Number of inputs for first convolutional layer = {i_configs.CONV1_IN}\n")
+    f.write(f"Number of outputs for first convolutional layer = {i_configs.CONV1_OUT}\n")
+    f.write(f"Number of inputs for second convolutional layer = {i_configs.CONV2_IN}\n")
+    f.write(f"Number of outputs for second convolutional layer = {i_configs.CONV2_OUT}\n")
+    f.write(f"Number of inputs for third convolutional layer = {i_configs.CONV3_IN}\n")
+    f.write(f"Number of outputs for third convolutional layer = {i_configs.CONV3_OUT}\n\n")
+    f.write("NOTE:\n")
+    f.write("1. The number of inputs for the first convolutional layer is 1 because the input images are grayscale (single channel).\n")
+    f.write("2. The input size for each Batch Normalization layer is equal to the number of output channels from the previous convolutional layer.\n\n")
+
+    f.write(f"Number of Inputs and Outputs for each Linear Layer:\n")
+    f.write(f"Number of inputs for first linear layer = {i_configs.LIN1_IN}\n")
+    f.write(f"Number of outputs for first linear layer = {i_configs.LIN1_OUT}\n")
+    f.write(f"Number of inputs for second linear layer = {i_configs.LIN2_IN}\n")
+    f.write(f"Number of outputs for second linear layer = {i_configs.LIN2_OUT}\n")    
+
+
+    '''
+        Please rewrite the above section if any edit is made in the model architecture, so that the number of 
+        inputs and outputs for each layer is correctly reflected in this file.
+
+        experiment_parameters.txt is very important for enhancing the CNN model architecture, so please make 
+        sure to update it.
+    '''
+
+
 
 # Training Loop
 '''
@@ -76,14 +118,14 @@ best_train_epoch = 1
 
 train_losses = []
 val_losses = []
-for epochs in range(g_configs.EPOCHS):
+for epochs in range(i_configs.EPOCHS):
     # Training Loop
     model.train()
     running_loss = 0.0
 
     for images, targets in train_loader:
-        images = images.to(g_configs.DEVICE)
-        targets = targets.to(g_configs.DEVICE)
+        images = images.to(i_configs.DEVICE)
+        targets = targets.to(i_configs.DEVICE)
 
         predictions = model(images)
         loss = criterion(predictions, targets)
@@ -103,8 +145,8 @@ for epochs in range(g_configs.EPOCHS):
     validation_loss = 0.0
     with torch.no_grad():
         for images, targets in val_loader:
-            images = images.to(g_configs.DEVICE)
-            targets = targets.to(g_configs.DEVICE)
+            images = images.to(i_configs.DEVICE)
+            targets = targets.to(i_configs.DEVICE)
 
             predictions = model(images)
             validation_loss += criterion(predictions, targets).item() * images.size(0)
@@ -128,14 +170,14 @@ for epochs in range(g_configs.EPOCHS):
     if validation_loss < best_validation_loss:
         best_validation_loss = validation_loss
         best_val_epoch = epochs+1
-        torch.save(model.state_dict(), g_configs.CKPT_PATH)
+        torch.save(model.state_dict(), i_configs.CKPT_PATH)
 
     if running_loss < best_training_loss:
         best_training_loss = running_loss
         best_train_epoch = epochs+1
 
     # I decided to put the print part in the end so that we can also get the updated best val loss
-    report = f"\nEPOCH: [{epochs+1}/{g_configs.EPOCHS}]\nTRAIN LOSS: {running_loss:.4f}\nVALIDATION LOSS: {validation_loss:.4f}\nLeast Validation Loss Yet: {best_validation_loss:.4f} [{best_val_epoch}], Minima attained {epochs + 1 - best_val_epoch} epochs ago\nLeast Training Loss Yet: {best_training_loss:.4f} [{best_train_epoch}], Minima attained {epochs + 1 - best_train_epoch} epochs ago\nVal Loss difference: {(validation_loss - best_validation_loss):.4f}\nTrain Loss difference: {(running_loss - best_training_loss):.4f}"
+    report = f"\nEPOCH: [{epochs+1}/{i_configs.EPOCHS}]\nTRAIN LOSS: {running_loss:.4f}\nVALIDATION LOSS: {validation_loss:.4f}\nLeast Validation Loss Yet: {best_validation_loss:.4f} [{best_val_epoch}], Minima attained {epochs + 1 - best_val_epoch} epochs ago\nLeast Training Loss Yet: {best_training_loss:.4f} [{best_train_epoch}], Minima attained {epochs + 1 - best_train_epoch} epochs ago\nVal Loss difference: {(validation_loss - best_validation_loss):.4f}\nTrain Loss difference: {(running_loss - best_training_loss):.4f}"
     print(report)
 
     # Write every print to training.txt file aswell for experiment record
@@ -143,33 +185,49 @@ for epochs in range(g_configs.EPOCHS):
         f.write(report + "\n")
 
 
-# plot of both loss curves 
-epochs_axis = range(1, len(train_losses) + 1)
-fig, ax = plt.subplots(figsize = (9, 5))
+# Plotting the loss curves for train and val losses
+epochs_axis = range(1, len(train_losses) + 1) # Size of the epoch axis
+
+fig, ax = plt.subplots(figsize = (12, 7))
+
+# Formatting the plot, setting the colors, linewidths, labels, etc. for the train and val loss curves
 ax.plot(epochs_axis, train_losses, color = "#0073ff", lw = 1.5, label = "Train")
-ax.plot(epochs_axis, val_losses, color = "#d6642a", lw = 1.5, alpha = 0.85, label = "Val")
+ax.plot(epochs_axis, val_losses, color = "#d6642a", lw = 1.5, label = "Val")
 
-# Mark the epoch whose weights actually got checkpointed
-ax.scatter([best_val_epoch], [best_validation_loss], color = "#d6642a", zorder = 3)
 
-ax.annotate(f"best val {best_validation_loss:.4f} at {best_val_epoch}", (best_val_epoch, best_validation_loss), textcoords = "offset points", xytext = (8, -12), fontsize = 9)
+# Mark the epoch where the best validation loss was attained 
+ax.scatter([best_val_epoch], [best_validation_loss], color = "#000000", zorder = 3)
+ax.annotate(f"Best Val Loss = {best_validation_loss:.4f} at {best_val_epoch}", (best_val_epoch, best_validation_loss), textcoords = "offset points", xytext = (8, -12), fontsize = 9)
 
+# Mark the epoch where the best training loss was attained
+ax.scatter([best_train_epoch], [best_training_loss], color = "#000000", zorder = 3)
+ax.annotate(f"Best Train Loss = {best_training_loss:.4f} at {best_train_epoch}", (best_train_epoch, best_training_loss), textcoords = "offset points", xytext = (8, 12), fontsize = 9)
+
+# Set the y-axis to log scale 
 ax.set_yscale("log")
-ax.set_xlabel("epoch")
-ax.set_ylabel("Smooth L1 loss")
-ax.set_title("Loss function outputs")
+
+# Set the axis labels and graph title
+ax.set_xlabel("Epoch Number")
+ax.set_ylabel("Smooth L1 Loss")
+ax.set_title("Loss Function Outputs")
+
+# Set the gridline opacity and line width for both major and minor gridlines
 ax.grid(True, which = "both", lw = 0.4, alpha = 0.5)
 
+# Set the legend for the graph 
 ax.legend()
 
+# Using tight layout to avoid overlapping of the graph elements and save the figure to the experiment directory
 fig.tight_layout()
 
-graph_path = os.path.join(EXP_DIR, "loss_graphs.png")
-
+# Misc shit
+graph_path = os.path.join(current_experiment_dir, "loss_curves.png")
 fig.savefig(graph_path, dpi = 150)
-
 plt.close(fig)
+
+print("=============================================================================================================")
 print(f"Wrote the Loss curves in {graph_path}")
+print("=============================================================================================================")
 
 # Program Completed 
 

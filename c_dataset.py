@@ -34,8 +34,8 @@ def split(manifest):
     pairs = len(buckets)
     cells = list(buckets.keys())
     np.random.default_rng(42).shuffle(cells)
-    n1 = round(pairs*g_configs.TRAIN_FRAC)
-    n2 = n1 + round(pairs*g_configs.VAL_FRAC)
+    n1 = round(pairs*i_configs.TRAIN_FRAC)
+    n2 = n1 + round(pairs*i_configs.VAL_FRAC)
 
     train_cells = cells[:n1]
     val_cells = cells[n1:n2]
@@ -90,7 +90,7 @@ class dataset(torch.utils.data.Dataset):
     # __init__ is for storing all the vars and configs of the dataset
     def __init__(self, rows, data_dir, augment = False):
         self.rows = rows
-        self.resolution = g_configs.RESOLUTION
+        self.resolution = i_configs.RESOLUTION
         self.augment = augment
 
         self.cache = []
@@ -178,7 +178,7 @@ Also pls don't copy paste any of these programs and think they wiull run, the ba
                     self.rows = rows
                     self.data_dir = data_dir
                     self.resolution = g_config.RESOLUTION
-                    self.sigma = g_configs.BLOB_SIGMA
+                    self.sigma = i_configs.BLOB_SIGMA
                     self.augment = augment
             
                 def __len__(self):
@@ -240,7 +240,7 @@ Also pls don't copy paste any of these programs and think they wiull run, the ba
 
             def __init__(self, rows, data_dir, augment = False):
             self.augment = augment
-            self.resolution = g_configs.RESOLUTION
+            self.resolution = i_configs.RESOLUTION
             self.data = []
             for row in rows:
                 sample_dir = os.join.path(data_dir, f"sample_{row["sample_id"]:04d}")
@@ -272,7 +272,7 @@ Also pls don't copy paste any of these programs and think they wiull run, the ba
                 def __init__(self, rows, data_dir, augment = False):
                     self.rows = rows      <--- DIFFERENCE 1
                     self.augment = augment
-                    self.resolution = g_configs.RESOLUTION
+                    self.resolution = i_configs.RESOLUTION
                     self.cache = []      <--- DIFFERENCE
 
                     for row in rows:
