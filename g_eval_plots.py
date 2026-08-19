@@ -63,7 +63,7 @@ def get_important_metrics(model, eval_loader, device):
 
     }
 
-def write_metrics(metrics_path, model, eval_loader, device):
+def write_metrics(metrics, metrics_path, model, eval_loader, device):
     # Segregrating the data points that ONLY showed up in train OR in val/test based of len(test_rows) for better diagnostics
     train_rows, val_rows, test_rows = split(read_manifest(i_configs.MANIFEST))
     eval_rows = test_rows if len(test_rows) > 0 else val_rows   
@@ -77,9 +77,6 @@ def write_metrics(metrics_path, model, eval_loader, device):
     train_only = [c for c in cells if c in train_cells and c not in val_cells and c not in test_cells]
     held_out = [c for c in cells if c in test_cells]
 
-    # Get the all important metrics
-    metrics = get_important_metrics(model, eval_loader, device)
-
     # Calculate Δ(log10 Γ) for held out cells and train only cells
     held_out_log_g_error = metrics["log_g_pred"] - metrics["log_g_true"]
 
@@ -89,7 +86,7 @@ def write_metrics(metrics_path, model, eval_loader, device):
 
     train_preds, train_trues, _ = run_inference(model, train_only_loader, device)
     train_log_g_error = train_preds[:, 0] - train_trues[:, 0] 
-    
+
     train_median_error = np.median(np.abs(train_log_g_error))
     held_out_median_error = np.median(np.abs(held_out_log_g_error))
 
@@ -112,22 +109,21 @@ def write_metrics(metrics_path, model, eval_loader, device):
 
     print("Wrote Metrics.txt to {}".format(metrics_path))
 
-def write_csv(out_path, eval_rows):
+def write_csv(metrics, model, eval_loader, device, out_path, eval_rows):
     with open(out_path, "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["sample_id", "g_true", "k_true", "log_g_true", "g_pred", "k_pred", "log_g_pred"])
 
-    for i, rows in enumerate(eval_rows):
-        sample_id = rows["sample_id"]
-        metrics = get_important_metrics(model, eval_loader, device)
-        g_true = metrics["g_true"][i]
-        k_true = metrics["k_true"][i]
-        log_g_true = metrics["log_g_true"][i]
-        g_pred = metrics["g_pred"][i]
-        k_pred = metrics["k_pred"][i]   
-        log_g_pred = metrics["log_g_pred"][i]
-        writer.writerow([sample_id, g_true, k_true, log_g_true, g_pred, k_pred, log_g_pred])
-    
+        for i, rows in enumerate(eval_rows):
+            sample_id = rows["sample_id"]
+            g_true = metrics["g_true"][i]
+            k_true = metrics["k_true"][i]
+            log_g_true = metrics["log_g_true"][i]
+            g_pred = metrics["g_pred"][i]
+            k_pred = metrics["k_pred"][i]
+            log_g_pred = metrics["log_g_pred"][i]
+            writer.writerow([sample_id, g_true, k_true, log_g_true, g_pred, k_pred, log_g_pred])
+
     print(f"Wrote Predictions.csv to {out_path}")
 
 # Data Graphics
@@ -156,9 +152,7 @@ def parity_panel(ax, true, predicted, mae, rmse, r2, name, log=False):
     ax.set_xlabel(f"True {name}")
     ax.set_ylabel(f"Predicted {name}")
 
-def plot_pred_vs_true(out_path, model, eval_loader, device):
-    metrics = get_important_metrics(model, eval_loader, device)
-
+def plot_pred_vs_true(metrics, out_path, model, eval_loader, device):
     fig, ax = plt.subplots(1, 2, figsize=(15, 5.2))
 
     parity_panel(ax[0], metrics["g_true"], metrics["g_pred"], metrics["g_mae"], metrics["g_rmse"], metrics["g_r2"], "$\\Gamma$", log = True)
