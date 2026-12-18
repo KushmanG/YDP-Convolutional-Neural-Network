@@ -19,33 +19,8 @@ def read_manifest(manifest_path):
 
         return manifest
 
-# Interpolation split:
-'''
-We give 70 random gamma kappa pairs to train, 15 to val, 15 to test
-The only thing is that the gamma kappa pairs in train shouldn't be in val or test
-'''
-def split(manifest):
-    # So we make buckets of gamma-kappa pairs, each bucket containing all the seeds
-    buckets = {}
-    for row in manifest:
-        key = (row["gamma"], row["kappa"])
-        buckets.setdefault(key, []).append(row)
-
-    pairs = len(buckets)
-    cells = list(buckets.keys())
-    np.random.default_rng(42).shuffle(cells)
-    n1 = round(pairs*i_configs.TRAIN_FRAC)
-    n2 = n1 + round(pairs*i_configs.VAL_FRAC)
-
-    train_cells = cells[:n1]
-    val_cells = cells[n1:n2]
-    test_cells = cells[n2:]
-
-    train = [r for c in train_cells for r in buckets[c]]
-    val = [r for c in val_cells for r in buckets[c]]
-    test = [r for c in test_cells for r in buckets[c]]
-
-    return train, val, test
+# Data split: the old split() (v3, one random 70/15/15 draw of cells) is removed.
+# The split now lives in j_folds.py (v4, 5-fold by cell, liquid only). Old code + why it changed: SPLITS.md
 
 '''
 As per the gamma and kappa spacing being logarithmic and linear respectively

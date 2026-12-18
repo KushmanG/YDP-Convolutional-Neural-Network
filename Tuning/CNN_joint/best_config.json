@@ -1,0 +1,32 @@
+{
+ "model": "CNN_joint",
+ "best_val_loss": 0.0581,
+ "best_params": {
+  "learning-rate": 0.002708160864249967,
+  "weight-decay": 0.002136832907235877,
+  "batch-size": 16,
+  "dropout": 0.09170225492671691,
+  "kernel-size": 5,
+  "base-channels": 48,
+  "blob-sigma": 0.7092407909780627
+ },
+ "best_trial": 1,
+ "best_trial_experiment": "experiment_0002",
+ "trials_total": 40,
+ "trials_complete": 10,
+ "trials_pruned": 30,
+ "trials_failed": 0,
+ "search_space": {
+  "learning-rate": "1e-4 to 3e-3 (log scale)",
+  "weight-decay": "1e-6 to 1e-2 (log scale)",
+  "batch-size": "16 or 32",
+  "dropout": "0.0 to 0.5",
+  "kernel-size": "3 or 5",
+  "base-channels": "16, 32 or 48 (doubled every block)",
+  "blob-sigma": "0.5 to 2.0 pixels"
+ },
+ "tuned_on": "fold 0 train + val only, test untouched",
+ "per_trial": "max 150 epochs, early stopping patience 25, seed 0",
+ "method": "Optuna TPE sampler (seed 42) + Hyperband pruning (min 10 epochs, factor 3)",
+ "final_command": "for f in 0 1 2 3 4; do python3 e_train.py --data-dir data_1frames_256particles_60.0s_sampling_time20x10x10 --fold $f --epochs 300 --patience 0 --learning-rate 0.002708160864249967 --weight-decay 0.002136832907235877 --batch-size 16 --dropout 0.09170225492671691 --kernel-size 5 --base-channels 48 --blob-sigma 0.7092407909780627 && python3 h_eval.py --data-dir data_1frames_256particles_60.0s_sampling_time20x10x10 --fold $f --learning-rate 0.002708160864249967 --weight-decay 0.002136832907235877 --batch-size 16 --dropout 0.09170225492671691 --kernel-size 5 --base-channels 48 --blob-sigma 0.7092407909780627; done"
+}

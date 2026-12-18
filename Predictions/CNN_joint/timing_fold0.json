@@ -1,0 +1,9 @@
+{
+ "method": "CNN_joint",
+ "fold": 0,
+ "ms_per_snapshot": 9.845729015069082,
+ "n_timed": 200,
+ "how": "raw positions -> rasterize -> CNN -> prediction, batch 1, CPU, 1 thread",
+ "machine": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+ "processor": "arm"
+}

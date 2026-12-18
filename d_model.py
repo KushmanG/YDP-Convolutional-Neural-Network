@@ -39,7 +39,7 @@ class CNN(nn.Module):
         x = torch.flatten(x,1)
         x = self.dropout(x)
         x = self.lin1(x)
-        x = self.relu(x)
+        x = self.relu(x) 
         x = self.lin2(x)
         
         return x

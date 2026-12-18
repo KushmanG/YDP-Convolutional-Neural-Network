@@ -1,0 +1,7 @@
+Winner test: RMSE(CNN) - RMSE(best traditional), 95% bootstrap CI over test cells
+Best traditional = lowest validation RMSE on that target
+
+log10_Gamma       CNN_joint       vs QuadRidge   RMSE difference = -0.0020  95% CI [-0.0131, +0.0092]  -->  tie (no significant difference)
+log10_Gamma       CNN_gamma_only  vs QuadRidge   RMSE difference = -0.0076  95% CI [-0.0167, +0.0017]  -->  tie (no significant difference)
+log10_Gamma_star  CNN_joint       vs GBTrees     RMSE difference = +0.0170  95% CI [+0.0091, +0.0248]  -->  traditional better
+kappa             CNN_joint       vs Ridge       RMSE difference = -0.0548  95% CI [-0.0777, -0.0327]  -->  CNN better

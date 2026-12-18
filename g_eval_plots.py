@@ -7,9 +7,17 @@ def compute_r2(y_true, y_pred):
     """
     Compute the R-squared value for the given true and predicted values.
     """
+    y_true = np.asarray(y_true, dtype=float)
+    y_pred = np.asarray(y_pred, dtype=float)
+
     ss_res = np.sum((y_true - y_pred) ** 2)
     ss_tot = np.sum((y_true - np.mean(y_true)) ** 2)
     return 1 - (ss_res / ss_tot) if ss_tot != 0 else 0
+
+def compute_correlation(y_true, y_pred):
+    correlation_matrix = np.corrcoef(y_true, y_pred)
+    r = correlation_matrix[0,1]
+    return r**2
 
 def get_important_metrics(model, eval_loader, device):
     AVERAGE_INFERENCE_TIME_PER_SAMPLE = time_inference(model, eval_loader, device)
@@ -43,6 +51,10 @@ def get_important_metrics(model, eval_loader, device):
     k_r2 = float(compute_r2(k_true_values, k_predictions))
     log_g_r2 = float(compute_r2(log_g_true_values, log_g_predictions))
 
+    g_correlation = float(compute_correlation(g_true_values, g_predictions))
+    k_correlation = float(compute_correlation(k_true_values, k_predictions))
+    log_g_correlation = float(compute_correlation(log_g_true_values, log_g_predictions))
+
     return {
         "g_true": g_true_values,
         "g_pred": g_predictions,
@@ -59,13 +71,17 @@ def get_important_metrics(model, eval_loader, device):
         "g_r2": g_r2,
         "k_r2": k_r2,
         "log_g_r2": log_g_r2,
+        "g_corr": g_correlation,
+        "k_corr": k_correlation,
+        "log_g_corr": log_g_correlation,
         "time_per_sample": AVERAGE_INFERENCE_TIME_PER_SAMPLE
 
     }
 
 def write_metrics(metrics, metrics_path, model, eval_loader, device):
     # Segregrating the data points that ONLY showed up in train OR in val/test based of len(test_rows) for better diagnostics
-    train_rows, val_rows, test_rows = split(read_manifest(i_configs.MANIFEST))
+    rows = read_manifest(i_configs.MANIFEST)
+    train_rows, val_rows, test_rows = split_for_run(rows, i_configs.PHASE, i_configs.FOLD, i_configs.K_FOLDS)
     eval_rows = test_rows if len(test_rows) > 0 else val_rows   
 
     cell = lambda r: (round(float(r["gamma"]), 6), round(float(r["kappa"]), 6))
@@ -94,9 +110,9 @@ def write_metrics(metrics, metrics_path, model, eval_loader, device):
         f.write("Experiment: {}\n".format(os.path.basename(metrics_path).replace("Metrics.txt", "")))
         f.write("\nDate: {}\n\n".format(time.strftime('%Y-%m-%d %H:%M')))
         f.write("\n =============================== CNN Metrics =============================== \n")
-        f.write("Gamma:       Mean Average Error = {:.6f}, Root Mean Square Error = {:.6f}, Coefficient of Determination = {:.6f}\n".format(metrics["g_mae"], metrics["g_rmse"], metrics["g_r2"]))
-        f.write("Kappa:       Mean Average Error = {:.6f}, Root Mean Square Error = {:.6f}, Coefficient of Determination = {:.6f}\n".format(metrics["k_mae"], metrics["k_rmse"], metrics["k_r2"]))
-        f.write("Log(Gamma):  Mean Average Error = {:.6f}, Root Mean Square Error = {:.6f}, Coefficient of Determination = {:.6f}\n".format(metrics["log_g_mae"], metrics["log_g_rmse"], metrics["log_g_r2"]))
+        f.write("Gamma:       Mean Average Error = {:.6f}, Root Mean Square Error = {:.6f}, Coefficient of Determination = {:.6f}, Squared Correlation = {:.6f}, |R2 - r2| = {:6f}\n".format(metrics["g_mae"], metrics["g_rmse"], metrics["g_r2"], metrics["g_corr"], np.abs(metrics["g_r2"] - metrics["g_corr"])))
+        f.write("Kappa:       Mean Average Error = {:.6f}, Root Mean Square Error = {:.6f}, Coefficient of Determination = {:.6f}, Squared Correlation = {:.6f}, |R2 - r2| = {:6f}\n".format(metrics["k_mae"], metrics["k_rmse"], metrics["k_r2"], metrics["k_corr"], np.abs(metrics["k_r2"] - metrics["k_corr"])))
+        f.write("Log(Gamma):  Mean Average Error = {:.6f}, Root Mean Square Error = {:.6f}, Coefficient of Determination = {:.6f}, Squared Correlation = {:.6f}, |R2 - r2| = {:6f}\n".format(metrics["log_g_mae"], metrics["log_g_rmse"], metrics["log_g_r2"], metrics["log_g_corr"], np.abs(metrics["log_g_r2"] - metrics["log_g_corr"])))
         f.write("============================================================================== \n")
         f.write(f" Per Sample Inference Time: {metrics['time_per_sample']:.6f} seconds\n")
         f.write("\n============================ Memorization Check (Median |Δ(log10 Γ)| per cell) ============================\n")

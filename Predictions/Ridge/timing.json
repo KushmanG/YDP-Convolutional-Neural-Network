@@ -1,0 +1,8 @@
+{
+ "method": "Ridge",
+ "ms_per_snapshot": 2.1216035238467157,
+ "n_timed": 200,
+ "how": "raw positions -> g(r) -> prediction (log10 Gamma* model), batch 1, CPU, 1 thread",
+ "machine": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+ "processor": "arm"
+}

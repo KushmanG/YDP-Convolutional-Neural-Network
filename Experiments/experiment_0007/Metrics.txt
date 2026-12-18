@@ -1,0 +1,20 @@
+Experiment: 
+
+Date: 2026-12-17 13:04
+
+
+ =============================== CNN Metrics =============================== 
+Gamma:       Mean Average Error = 14.059554, Root Mean Square Error = 31.318521, Coefficient of Determination = 0.640687, Squared Correlation = 0.722377, |R2 - r2| = 0.081689
+Kappa:       Mean Average Error = 0.361798, Root Mean Square Error = 0.445465, Coefficient of Determination = 0.513871, Squared Correlation = 0.525861, |R2 - r2| = 0.011990
+Log(Gamma):  Mean Average Error = 0.142601, Root Mean Square Error = 0.178900, Coefficient of Determination = 0.907721, Squared Correlation = 0.909341, |R2 - r2| = 0.001621
+============================================================================== 
+ Per Sample Inference Time: 0.001266 seconds
+
+============================ Memorization Check (Median |Δ(log10 Γ)| per cell) ============================
+  Trained on cells  :  0.1131 decades
+  Held out cells    : 0.1215 decades
+  Trained on cells are the Gamma-Kappa-Seed sets the model was trained on during Train Phase too
+ Held out cells are those data points which are totally new to the model and were not seen during training or validation
+ If there is memorizaton, the model will perform well on trained cells but poorly on held out cells
+If the gap between the median errors for trained and held out cells is large, it indicates that the model has memorized the training data and is not generalizing well to unseen data
+=============================================================================================================

@@ -1,0 +1,45 @@
+Experiment: experiment_0037
+Performed using mps device
+Date: 2026-12-15 02:36
+Data Used: data_1frames_256particles_60.0s_sampling_time20x10x10
+
+Data split (v4, see SPLITS.md):
+   Phase = liquid (liquid = Gamma < 0.4 Gamma_m)
+   Test fold = 0 of 5
+   Samples train / val / test = 820 / 270 / 290
+
+Rasterization Parameters:
+Resolution   = 128
+Sigma        = 0.6799219072929479
+Normalize    = True
+
+Training Parameters:
+Batch Size    = 16
+Learning Rate = 0.002784349715024704
+Weight Decay  = 0.005901115717866761
+Epochs        = 150 (max)
+Optimizer     = AdamW, scheduler = cosine, early stopping patience = 25, seed = 0
+
+Model Parameters:
+Kernel Size    = 3
+Padding        = 1
+Pooling Matrix = 2
+Dropout Rate   = 0.07749413354711905
+
+Number of Inputs and Outputs for each Convolutional Layer:
+Number of inputs for first convolutional layer = 1
+Number of outputs for first convolutional layer = 48
+Number of inputs for second convolutional layer = 48
+Number of outputs for second convolutional layer = 96
+Number of inputs for third convolutional layer = 96
+Number of outputs for third convolutional layer = 192
+
+NOTE:
+1. The number of inputs for the first convolutional layer is 1 because the input images are grayscale (single channel).
+2. The input size for each Batch Normalization layer is equal to the number of output channels from the previous convolutional layer.
+
+Number of Inputs and Outputs for each Linear Layer:
+Number of inputs for first linear layer = 192
+Number of outputs for first linear layer = 192
+Number of inputs for second linear layer = 192
+Number of outputs for second linear layer = 2

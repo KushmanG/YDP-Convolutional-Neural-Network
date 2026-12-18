@@ -1,214 +1,205 @@
-# CNN for Predicting the Coupling and Screening Parameters of a Dusty Plasma Sample
-
-This is the baseline code for a CNN that can be used to predict Coupling and Screening Parameters of a Dusty Plasma Sample. I call it a "baseline code" because this can be and will be edited in many ways to work better on different types of fata. This CNN uses datasets generated from my YDP-Simulator Physics Engine (One of my pinned github repositories), so when I say "different types of data" it means different N-values and Frames per sample. These different types of data are important because the standard method of predicting Coupling and Screening Parameters for Dusty Plasma, i.e g(r)-fitting, works better when there are more time averaged frames per sample and even better when there are a larger number of particles (great N-value), however, that is very vague description, I want to rigorously verify the physical circumstances and use cases where CNNs/GNNs perform better as compared to the standard algorithm. 
-
-My first aim will be to make a robust CNN that takes only a single Plasma snapshot and infers the Gamma (Coupling parameter) and Kappa (Screening Parameter).
-
-------
-
-## Model Flow
-
-Here is a flowchart representing the Model Architecture we use in the first, most primitive (doesn't mean the smallest) complete version of our CNN:
-
-```mermaid
-flowchart LR
-    IN["Input snapshot<br>1 × 128 × 128<br>1 Channel In"] --> B1
-    subgraph B1["Block 1"]
-        direction TB
-        CHIN1["1 Channel In"] --> C1["Convolutional Layer with a 3x3 Kernel<br>1 Layer of Circular Padding"] --> N1["16 Chanel In BatchNorm"] --> R1["ReLU activation function"] --> P1["MaxPool with<br>2x2 Pooling Matrix"] --> CHOUT1["16 Channels Out"]
-    end
-
-    B1 --> B2
-    subgraph B2["Block 2"]
-        direction TB
-        CHIN2["16 Channels In"] --> C2["Convolutional Layer with a 3x3 Kernel<br>1 Layer of Circular Padding"] --> N2["32 Chanel In BatchNorm"] --> R2["ReLU activation function"] --> P2["MaxPool with<br>2x2 Pooling Matrix"] --> CHOUT2["32 Channels Out"]
-    end
-
-    B2 --> B3
-    subgraph B3["Block 3"]
-        direction TB
-        CHIN3["32 Channel In"] --> C3["Convolutional Layer with a 3x3 Kernel<br>1 Layer of Circular Padding"] --> N3["64 Chanel In BatchNorm"] --> R3["ReLU activation function"] --> P3["MaxPool with<br>2x2 Pooling Matrix"] --> CHOUT3["64 Channels Out"]
-    end
-
-    B3 --> GAP["Global Average Pooling<br>Using<br>nn.AdaptiveAvgPool2d(1)"]
-    GAP --> FC["Flatten/Linearize the Output"]
-    FC --> DROP["30% Dropout"]
-    DROP --> LIN1["1st Linear Layer<br>64 → 64"]
-    LIN1 --> RELU["Apply ReLU Activation<br>Function on the<br>Linear Layer"]
-    RELU --> LIN2["2nd Linear Layer<br>64 → 2 outputs"]
-    LIN2 --> OUT["The '2' in the end<br>are the two output values<br>log₁₀Γ , κ"]
-```
-
-
-#### Design Choices
-- **Circular padding**: The simulation box is periodic, i.e one particle "exits" from the left, another particle "enters" from the right. So convolutions wrap around exactly as the physics does. A particle at the left edge genuinely neighbors one at the right edge with the help of Circular Padding.
-
-- **Regression in $\log_{10}\Gamma$**: $\Gamma$ spans three orders of magnitude (2 → 1200). Regressing raw values would let High-$\Gamma$ samples dominate the loss. Log-space makes every decade count equally. 
-
-- **Global Average Pooling instead of flatten**: With periodic boundaries, absolute position carries no information since the system is translation-invariant, and GAP averages spatial information away which fits perfectly with the periodic boundaries. It also cuts the parameter count drastically, which reduces inference time of the CNN.
-
-- **Three blocks with 16/32/64 channels**: These choices are defaults, not optimized choices.
-
-- **30% Dropout**: This choice is again a default, not an optimized choice
-
--------
-
-## How to Run
-
-Requires Python 3.11. 
-
-From the repository root:
+# YDP-CNN: Γ and κ of 2D Yukawa liquids from a single snapshot
+ 
+Code for the paper *Inferring Coupling and Screening Parameters of Two-Dimensional Yukawa Liquids from Single Snapshots using Convolutional Neural Networks and Radial Distribution Functions* (K. Goyal, 2026, arXiv link: TBD).
+ 
+A CNN reads one image of a 2D dusty plasma and predicts the coupling parameter Γ and the screening parameter κ. It is compared against five methods that use the radial distribution function g(r) of the same snapshot. The physics, the methods and the results are explained in the paper. This README only says what each file does and how to run it.
+ 
+The snapshots come from the companion simulator, [Yukawa-Dusty-Plasma-Molecular-Dynamics-Engine](https://github.com/KushmanG/Yukawa-Dusty-Plasma-Molecular-Dynamics-Engine). The exact dataset used in the paper is in [YDP-Datasets](https://github.com/KushmanG/YDP-Datasets) (link: TBD).
+ 
+---
+ 
+## What is in here
+ 
+### Code (run in this order)
+ 
+| File | What it does |
+|---|---|
+| `a_imports.py` | One place for every import. Every other file starts with `from a_imports import *` |
+| `b_rasterize.py` | Turns particle positions into a 2D image (histogram on a grid, periodic Gaussian blur, rescaled to unit mean). Run it directly to see what the CNN eats |
+| `c_dataset.py` | Reads `manifest.csv`, encodes the targets as (log₁₀Γ, κ), and holds the PyTorch dataset with the box-symmetry augmentation (90° rotations, reflections, periodic shifts) |
+| `d_model.py` | The CNN. Three blocks of conv → batch norm → ReLU → max pool, then global average pooling, dropout and two linear layers. Circular padding so the network sees the box as periodic |
+| `e_train.py` | Trains one fold. Smooth L1 loss, AdamW, cosine learning rate schedule, keeps the weights with the lowest validation loss |
+| `f_eval_comp.py` | Runs the trained model on a data loader and times it |
+| `g_eval_plots.py` | Metrics (MAE, RMSE, R²), the memorization check, predicted vs true plots and the per-sample CSV |
+| `h_eval.py` | Evaluates one trained fold on its test set and writes the shared prediction file used by `k_compare.py`, plus the speed test |
+| `i_configs.py` | Every setting in one place. Command line flags plus the constants built from them |
+| `j_folds.py` | The data split. Liquids only (Γ < 0.4 Γ_m), five folds by state point, fold = (i + j + offset) mod 5. Run it directly to check a split |
+| `k_compare.py` | The benchmark. Runs the g(r) methods, reads every method's test predictions, builds the comparison table and the bootstrap winner test |
+| `l_tune.py` | **Optuna** hyperparameter search (TPE sampler, Hyperband pruning). This is the only place Optuna is used |
+| `TraditionalMethods/gr_methods.py` | The five g(r) methods (Peak, kNN, Ridge, QuadRidge, GBTrees) and the two floors, on exactly the same folds as the CNN |
+ 
+### Folders
+ 
+| Folder | What it holds |
+|---|---|
+| `G-CNN/` | The same CNN, changed only to predict log₁₀Γ alone (one output instead of two). Same pipeline and file names. Run it from inside `G-CNN/` |
+| `Experiments/` | One numbered folder per training run (`experiment_NNNN/`) with its settings, training log, loss curves, metrics and predictions. `comparison_0001/` holds the paper's final comparison table |
+| `Predictions/` | Test predictions of every method in one shared format, `Predictions/<method>/fold<f>.csv`, plus timing files. `k_compare.py` reads these |
+| `Tuning/` | Optuna results per network. `study.db` (resumable), `trials.csv` (every trial) and `best_config.json` (the chosen settings) |
+| `checkpoints/` | Trained weights, `best_fold<f>.pt`. Not in the repo because of size. The paper's weights are on Zenodo (DOI: TBD) |
+| `datasets/` | Optional local place for data. Not in the repo |
+ 
+### Other files
+ 
+| File | What it holds |
+|---|---|
+| `SPLITS.md` | History of the four data splits and why the first three were dropped |
+| `requirements.txt` | Pinned package versions |
+| `LICENSE` | MIT |
+ 
+---
+ 
+## How to use
+ 
+### 0. Set up
+ 
 ```bash
-# One Time Setup
-python3.11 -m venv .venv
-source .venv/bin/activate
+git clone https://github.com/KushmanG/YDP-Convolutional-Neural-Network.git CNN
+cd CNN
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-
-# 1. Train
-python3 e_train.py
-
-# 2. Evaluate the Best Checkpoint 
-python3 h_eval.py
+pip install optuna                 # only needed for l_tune.py
 ```
-
-Also make sure to set these arguments for each run (BOTH train and eval.py runs!!)
-
-| Args | What it does | Default |
+ 
+The code picks the device by itself (Apple `mps`, then `cuda`, then `cpu`).
+ 
+### 1. Get the data
+ 
+Either download the paper's dataset
+ 
+```bash
+cd ..
+git clone https://github.com/KushmanG/YDP-Datasets.git Datasets
+cd CNN
+```
+ 
+or make your own with the simulator. A dataset is a folder holding `manifest.csv` (`sample_id, gamma, kappa, seed`) and one `sample_NNNN/` folder per snapshot with `positions_t=60.00.npy` (N × 2 positions in units of a, box side √(πN)) and `metadata_t=60.00.npy` ([Γ, κ, N]).
+ 
+`--data-dir` takes a folder name inside `datasets/`, a folder name inside `../YDP-Datasets/`, or any path. The examples below use
+ 
+```bash
+DATA=../Datasets/data_1frames_256particles_60.0s_sampling_time20x10x10
+```
+ 
+### 2. Look at the split and the input
+ 
+```bash
+python j_folds.py --manifest $DATA/manifest.csv       # checks the split, prints fold sizes
+python b_rasterize.py --data-dir $DATA                # positions -> histogram -> blurred image (needs one experiment folder to write into)
+```
+ 
+### 3. Train and evaluate one fold
+ 
+`e_train.py` and `h_eval.py` take the same flags. Give `h_eval.py` the same model and image flags you trained with.
+ 
+```bash
+python e_train.py --data-dir $DATA --fold 0
+python h_eval.py  --data-dir $DATA --fold 0
+```
+ 
+Results go to the newest `Experiments/experiment_NNNN/`, weights to `checkpoints/best_fold0.pt`, and test predictions to `Predictions/CNN_joint/fold0.csv`.
+ 
+### 4. Reproduce the paper
+ 
+Joint network, all five folds, tuned settings, no early stopping:
+ 
+```bash
+J="--data-dir $DATA --epochs 300 --patience 0 --learning-rate 0.002708160864249967 --weight-decay 0.002136832907235877 --batch-size 16 --dropout 0.09170225492671691 --kernel-size 5 --base-channels 48 --resolution 128 --blob-sigma 0.7092407909780627"
+for f in 0 1 2 3 4; do python e_train.py $J --fold $f && python h_eval.py $J --fold $f; done
+```
+ 
+Γ-only network (from inside `G-CNN/`):
+ 
+```bash
+cd G-CNN
+G="--data-dir ../$DATA --epochs 300 --patience 0 --learning-rate 0.0015526935712298123 --weight-decay 0.0002356186067262451 --batch-size 16 --dropout 0.032628691228307916 --kernel-size 5 --base-channels 48 --resolution 128 --blob-sigma 1.0370505083741854"
+for f in 0 1 2 3 4; do python e_train.py $G --fold $f && python h_eval.py $G --fold $f; done
+cd ..
+```
+ 
+g(r) methods and the comparison table:
+ 
+```bash
+python k_compare.py --data-dir $DATA --predictions Predictions G-CNN/Predictions
+```
+ 
+This writes `Experiments/comparison_NNNN/` with `Comparison_Table.md` and `.tex`, `per_fold.csv`, `winner_test.txt`, `error_vs_gamma_star.png` and `summary.json`. Add `--skip-traditional` to reuse saved g(r) predictions, `--bootstrap N` to change the number of resamples.
+ 
+Five folds take about 2 to 3 hours per network on an Apple M4 Pro. The g(r) methods take minutes.
+ 
+### 5. Tune with Optuna
+ 
+```bash
+python l_tune.py --data-dir $DATA --trials 40                 # joint network
+cd G-CNN && python l_tune.py --data-dir ../$DATA --trials 40  # Γ-only network
+```
+ 
+Tuning uses fold 0's training and validation sets only. The search space is set in `SEARCH_SPACE` and `suggest()` inside `l_tune.py`. Stopping it is safe, since running the same command again continues from `Tuning/<model>/study.db`. The result is `Tuning/<model>/best_config.json`, which also holds the command for the five final folds.
+ 
+Other flags are `--epochs` (per trial, default 150), `--patience` (per trial, default 25), `--fold` and `--seed`.
+ 
+### 6. Change things
+ 
+All flags are listed by `python e_train.py --help`. The useful ones are below.
+ 
+| Flag | Default | Use it to |
 |---|---|---|
-| `--data-dir` | Selects the data folder in the datasets/ directory on which the CNN has to be trained and evaluated | datastes/data_27pts |
-| `--epochs` | Set the number of epochs you what the CNN to be trained for | 300 |
-| `--help` | To get to know about the other arguments | cqeoufwou | 
-
-Rest of the arguments are just Model/Rasterization/Data-Split hyperparameter setters, do "python3 e_train.py --help" to get to know about those arguments
-
-Every run is a numbered experiment. `e_train.py` opens `Experiments/experiment_NNNN/` and writes the exact hyperparameters it ran with; `f_eval.py` finds the latest folder and drops its results next to the training log they belong to, so a result can never be separated from the settings that produced it.
-
-Dataset location, resolution, split fractions, and all hyperparameters are set in `i_configs.py` or via CLI Arguments.
-
--------
-
-## The Data
-
-Samples are generated by the molecular-dynamics simulator in the sibling `Simulator/` directory (methodology follows Vollmayr-Lee 2020 [4], in the tradition of Rahman 1964 [5]) and are **not tracked in this repository** — regenerate them locally and point `i_configs.py` at the folder.
-
-```text
-datasets/
-├── data_27pts/                                 # Pilot dataset — 27 samples (3×3 grid × 3 seeds)
-├── data_2000pts/                               # First full dataset — 2000 samples
-└── data_5frames_256particles_10x10x20          # Sample data name as per 19/08/26 data naming regime 
-    ├── manifest.csv                            # Index: sample_id, gamma, kappa, seed
-    ├── sample_0000/
-    ├── sample_0001/
-    ├── ...
-    └── sample_1999/
-        ├── metadata_t=12s.npy                  # Standard Experiment Time = 60s, 5 frames per sample
-        ├── positions_t=12s.npy   
-        ├── snapshot_t=12s.png  
-        ├── metadata_t=24s.npy
-        ├── positions_t=24s.npy 
-        ├── snapshot_t=24s.png  
-        ├── metadata_t=36s.npy
-        ├── positions_t=36s.npy 
-        ├── snapshot_t=36s.png  
-        ├── metadata_t=48s.npy
-        ├── positions_t=48s.npy 
-        ├── snapshot_t=48s.png  
-        ├── metadata_t=60s.npy  
-        ├── positions_t=60s.npy 
-        └── snapshot_t=60s.png  
-    
+| `--resolution` | 128 | change the image size in pixels |
+| `--blob-sigma` | 1.0 | change the blur width in pixels (keep `σ × resolution` fixed to keep the same physical blur) |
+| `--phase` | liquid | `all` also uses the unequilibrated near-melting and crystal samples |
+| `--fold`, `--k` | 0, 5 | choose the test fold and the number of folds |
+| `--kernel-size`, `--base-channels`, `--dropout` | 3, 16, 0.3 | change the network |
+| `--learning-rate`, `--weight-decay`, `--batch-size`, `--epochs` | 1e-3, 1e-4, 16, 300 | change training |
+| `--scheduler` | cosine | `none` for a constant learning rate |
+| `--patience` | 0 | stop after this many epochs without improvement (0 = off) |
+| `--seed` | 0 | repeat a run with different starting weights and shuffling |
+| `--experiments-dir` | Experiments | send runs to another folder |
+| `--ckpt-tag` | none | add a tag to the checkpoint name so it doesn't overwrite another run |
+ 
+The defaults are the hand-picked first model, not the paper's settings. For the paper's settings, use the commands in step 4.
+ 
+`h_eval.py` overwrites `Predictions/<method>/fold<f>.csv`. When you run side experiments, use `--experiments-dir` and `--ckpt-tag`, and back up `Predictions/` first.
+ 
+### 7. Predict Γ and κ for your own snapshot
+ 
+Positions must be in units of a, with the density 1/π (box side √(πN)), the same as the simulator. Save the snippet below as `predict_one.py` in this folder and run it with the flags of the trained model.
+ 
+```python
+from a_imports import *
+from b_rasterize import rasterize
+ 
+positions = np.load("my_positions.npy")                         # N x 2
+model = CNN()
+model.load_state_dict(torch.load("checkpoints/best_fold0.pt", map_location = "cpu"))
+model.eval()
+ 
+img = torch.from_numpy(rasterize(positions)).unsqueeze(0).unsqueeze(0)
+with torch.no_grad():
+    out = model(img)[0].numpy()
+print("Gamma =", 10**out[0], " kappa =", out[1])
 ```
-
-The full DEFAULT dataset covers a 10 × 10 grid of the phase plane with log-spaced $\Gamma$ from 2 to 1200 and linearly spaced $\kappa$ from 1 to 3 with 20 independent seeds per $\Gamma$-$\kappa$ pair.
-
-Each sample consists of three files:
-
-1. **`metadata.npy`** — Contain the true $\Gamma$ (coupling parameter), $\kappa$ (screening parameter), and $N$ (particle count).
-
-2. **`positions.npy`** — An $(N, 2)$ array of particle coordinates. This is what gets rasterized and fed to the CNN.
-
-3. **`snapshot.png`** — Image of the plasma, only for human review, not generated unless the "--save_snapshots" argument is used in the simulator. Generated using matplotlib scatter plot. CNN doesn't touch this at all btw.
-
--------
-
-## Repository Structure
-
-Eight modules, prefixed `a_` through `i_` in pipeline order:
-
-| file | role |
-| ---------- | ---------- |
-| `a_imports.py`   | Single import hub, contains all libraries/files that are used |
-| `b_rasterize.py` | Converts each sample's `positions.npy` into an image the CNN can ingest |
-| `c_dataset.py`   | Reads the manifest, performs the stratified train/val/test split, and serves `(image, target)` pairs to the model |
-| `d_model.py`     | The CNN itself |
-| `e_train.py`     | Builds datasets and data loaders, sets the loss criterion and optimizer, and runs the train/val loop |
-| `f_eval_comp_.py`| Runs all the computational part of Model Evaluation, loads the model, runs inference and calculates time of inference by CNN |
-| ` g_eval_plots.py` | Holds the code to making all the diagnostic curves/.txt files |
-| ` h_eval.py`  | Only has the main function for model evaluation, runs everything |
-| `i_configs.py`   | Has all variables used around the codebase, also has the argparse function and a function to make a new experiment directory |
-
----
-
-
-## Rasterization
-
-We deliberately do **not** train on `snapshot.png` because an input pipeline should be lossless and under our control up to the last moment, not shaped by a plotting library's choices. Instead, `b_rasterize.py` builds the image from raw positions:
-
-1. **2D histogram** — The periodic simulation box (side length $L = \sqrt{\pi N}$, from the Wigner–Seitz normalization) is divided into a `RESOLUTION × RESOLUTION` grid (default 128) and particles are binned into pixels.
-
-2. **Gaussian blur** — Each particle is smeared into a blob of width `BLOB_SIGMA` (in pixels, default 1.0). This is a tunable sharpness dial, more blur suppresses seed specific noise, less blur preserves the sharp lattice signal that distinguishes crystals.
-
-3. **Fixed normalization** — The image is rescaled so its mean pixel value is 1.
-
-A guide for tuning Resolution and Gaussian Blur is in the comments of `b_rasterize.py`.
-
----
-
-
-## The Training Loop
-
-`e_train.py` follows the standard PyTorch training loop per batch
-```mermaid
-flowchart LR
-    S1["Load Model to Device"] --> S2["Load Images and Targets to the Device"] --> S3["Get predictions from model"] --> S4["Run the zero gradient optimizer"] --> S5["Run the backward pass"] --> S6["Run the Optimizer step"] --> S7["Calculate the Loss"]
+ 
+```bash
+python predict_one.py --kernel-size 5 --base-channels 48 --dropout 0.0917 --resolution 128 --blob-sigma 0.709
 ```
-- **Loss: Smooth L1.** 
-- **Optimizer: Adam** 
-
-Both choices follow Liang et al. [1], who used exactly this pairing (Smooth L1 + default Adam) for CNN-based $\kappa$ regression in dusty plasmas. As we improve the model the Loss function and Optimizer may change
-
-Running the script prints per-epoch train/validation losses and saves the best-on-validation weights to `checkpoints/best.pt`.
-
+ 
+### 8. Outputs of one run
+ 
+| File in `experiment_NNNN/` | Holds |
+|---|---|
+| `experiment_parameters.txt` | every setting of the run |
+| `training.txt` | train and validation loss per epoch |
+| `loss_curves.png` | the same as a plot |
+| `Metrics.txt` | MAE, RMSE, R² on the test fold, inference time, memorization check |
+| `Predictions_vs_True.png` / `.csv` | parity plots and every test prediction |
+ 
 ---
-
-## Diagnostics
-
-Every run produces its own numbered folder — settings, log, and results together:
-
-```text
-Experiments/experiment_0005/
-├── experiment_parameters.txt       # All hyperparameters this run used
-├── inferences.txt                  # Self written inferences from the diagnostics
-├── loss_curves.png                 # A plot that graphically represents training and validation loss
-├── Metrics.txt                     # Error rates, Memorization check, timing
-├── predictions.csv                 # Table of True values vs CNN predictions per sample
-└── Predictions_vs_True.png         # Parity plot showing error, greater error means greater distance from y = x
-```
-
-------
-## Author
-
-**Kushman Goyal**: Sophomore student at International Institute of Information Technology, Bangalore persuing Bachelors in Computer Science and Engineering
-
-
-### References
-
-[1] C. Liang, D. Huang, S. Lu, and Y. Feng, *Determining global property of dusty plasma from single particle dynamics using machine learning*, [Phys. Rev. Research **5**, 033086 (2023)](https://doi.org/10.1103/PhysRevResearch.5.033086).
-
-[2] T. Ott and M. Bonitz, *Effective coupling parameter for 2D Yukawa liquids and non-invasive measurement of plasma parameters*, [Phys. Plasmas **18**, 063701 (2011)](https://arxiv.org/abs/1010.6193).
-
-[3] M. L. Mitu et al., *Machine learning-based prediction of microparticle dynamics in externally driven strongly-coupled dusty plasmas*, [Mach. Learn.: Sci. Technol. **6**, 045009 (2025)](https://doi.org/10.1088/2632-2153/ae0c54).
-
-[4] K. Vollmayr-Lee, *Introduction to molecular dynamics simulations*, [Am. J. Phys. **88**, 401 (2020)](https://doi.org/10.1119/10.0000654).
-
-[5] A. Rahman, *Correlations in the Motion of Atoms in Liquid Argon*, [Phys. Rev. **136**, A405 (1964)](https://doi.org/10.1103/PhysRev.136.A405).
+ 
+## Cite
+ 
+If you use this code, please cite the paper (reference: TBD) and the Zenodo archive (DOI: TBD).
+ 
+## License
+ 
+MIT, see `LICENSE`.
+ 

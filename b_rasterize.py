@@ -11,9 +11,19 @@ from a_imports import *
 
 # So first we need to load the positions.npy file into a local array
 
+'''
+New datasets save positions_t=60.00.npy + metadata_t=60.00.npy (same naming as G-CNN), old ones positions.npy + metadata.npy
+So we take whichever is there (if a sample ever has several frames, the latest time wins)
+'''
+def snapshot_file(sample_dir, prefix):
+    files = [f for f in os.listdir(sample_dir) if f.startswith(prefix) and f.endswith(".npy")]
+    # "positions_t=60.00.npy" --> 60.0,  plain "positions.npy" --> 0
+    files.sort(key = lambda f: float(f.split("t=")[1][:-4]) if "t=" in f else 0.0)
+    return os.path.join(sample_dir, files[-1])
+
 def load_sample(sample_dir):
-    positions = np.load(os.path.join(sample_dir, "positions.npy"))
-    metadata = np.load(os.path.join(sample_dir, "metadata.npy"))
+    positions = np.load(snapshot_file(sample_dir, "positions"))
+    metadata = np.load(snapshot_file(sample_dir, "metadata"))
 
     gamma = metadata[0]
     kappa = metadata[1]

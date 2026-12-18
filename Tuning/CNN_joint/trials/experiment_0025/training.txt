@@ -1,0 +1,1200 @@
+
+EPOCH: [1/150]
+TRAIN LOSS: 0.1609
+VALIDATION LOSS: 0.4336
+Least Validation Loss Yet: 0.4336 [1], Minima attained 0 epochs ago
+Least Training Loss Yet: 0.1609 [1], Minima attained 0 epochs ago
+Val Loss difference: 0.0000
+Train Loss difference: 0.0000
+
+EPOCH: [2/150]
+TRAIN LOSS: 0.1182
+VALIDATION LOSS: 0.4684
+Least Validation Loss Yet: 0.4336 [1], Minima attained 1 epochs ago
+Least Training Loss Yet: 0.1182 [2], Minima attained 0 epochs ago
+Val Loss difference: 0.0348
+Train Loss difference: 0.0000
+
+EPOCH: [3/150]
+TRAIN LOSS: 0.1084
+VALIDATION LOSS: 0.3155
+Least Validation Loss Yet: 0.3155 [3], Minima attained 0 epochs ago
+Least Training Loss Yet: 0.1084 [3], Minima attained 0 epochs ago
+Val Loss difference: 0.0000
+Train Loss difference: 0.0000
+
+EPOCH: [4/150]
+TRAIN LOSS: 0.0904
+VALIDATION LOSS: 0.0969
+Least Validation Loss Yet: 0.0969 [4], Minima attained 0 epochs ago
+Least Training Loss Yet: 0.0904 [4], Minima attained 0 epochs ago
+Val Loss difference: 0.0000
+Train Loss difference: 0.0000
+
+EPOCH: [5/150]
+TRAIN LOSS: 0.0968
+VALIDATION LOSS: 0.3736
+Least Validation Loss Yet: 0.0969 [4], Minima attained 1 epochs ago
+Least Training Loss Yet: 0.0904 [4], Minima attained 1 epochs ago
+Val Loss difference: 0.2767
+Train Loss difference: 0.0064
+
+EPOCH: [6/150]
+TRAIN LOSS: 0.0949
+VALIDATION LOSS: 0.1362
+Least Validation Loss Yet: 0.0969 [4], Minima attained 2 epochs ago
+Least Training Loss Yet: 0.0904 [4], Minima attained 2 epochs ago
+Val Loss difference: 0.0392
+Train Loss difference: 0.0045
+
+EPOCH: [7/150]
+TRAIN LOSS: 0.0955
+VALIDATION LOSS: 0.0796
+Least Validation Loss Yet: 0.0796 [7], Minima attained 0 epochs ago
+Least Training Loss Yet: 0.0904 [4], Minima attained 3 epochs ago
+Val Loss difference: 0.0000
+Train Loss difference: 0.0051
+
+EPOCH: [8/150]
+TRAIN LOSS: 0.0836
+VALIDATION LOSS: 0.1393
+Least Validation Loss Yet: 0.0796 [7], Minima attained 1 epochs ago
+Least Training Loss Yet: 0.0836 [8], Minima attained 0 epochs ago
+Val Loss difference: 0.0597
+Train Loss difference: 0.0000
+
+EPOCH: [9/150]
+TRAIN LOSS: 0.0906
+VALIDATION LOSS: 0.2334
+Least Validation Loss Yet: 0.0796 [7], Minima attained 2 epochs ago
+Least Training Loss Yet: 0.0836 [8], Minima attained 1 epochs ago
+Val Loss difference: 0.1539
+Train Loss difference: 0.0070
+
+EPOCH: [10/150]
+TRAIN LOSS: 0.0948
+VALIDATION LOSS: 0.0797
+Least Validation Loss Yet: 0.0796 [7], Minima attained 3 epochs ago
+Least Training Loss Yet: 0.0836 [8], Minima attained 2 epochs ago
+Val Loss difference: 0.0001
+Train Loss difference: 0.0112
+
+EPOCH: [11/150]
+TRAIN LOSS: 0.0893
+VALIDATION LOSS: 0.1021
+Least Validation Loss Yet: 0.0796 [7], Minima attained 4 epochs ago
+Least Training Loss Yet: 0.0836 [8], Minima attained 3 epochs ago
+Val Loss difference: 0.0225
+Train Loss difference: 0.0057
+
+EPOCH: [12/150]
+TRAIN LOSS: 0.0825
+VALIDATION LOSS: 0.0932
+Least Validation Loss Yet: 0.0796 [7], Minima attained 5 epochs ago
+Least Training Loss Yet: 0.0825 [12], Minima attained 0 epochs ago
+Val Loss difference: 0.0136
+Train Loss difference: 0.0000
+
+EPOCH: [13/150]
+TRAIN LOSS: 0.0887
+VALIDATION LOSS: 0.0723
+Least Validation Loss Yet: 0.0723 [13], Minima attained 0 epochs ago
+Least Training Loss Yet: 0.0825 [12], Minima attained 1 epochs ago
+Val Loss difference: 0.0000
+Train Loss difference: 0.0062
+
+EPOCH: [14/150]
+TRAIN LOSS: 0.0837
+VALIDATION LOSS: 0.1388
+Least Validation Loss Yet: 0.0723 [13], Minima attained 1 epochs ago
+Least Training Loss Yet: 0.0825 [12], Minima attained 2 epochs ago
+Val Loss difference: 0.0665
+Train Loss difference: 0.0012
+
+EPOCH: [15/150]
+TRAIN LOSS: 0.0860
+VALIDATION LOSS: 0.0835
+Least Validation Loss Yet: 0.0723 [13], Minima attained 2 epochs ago
+Least Training Loss Yet: 0.0825 [12], Minima attained 3 epochs ago
+Val Loss difference: 0.0112
+Train Loss difference: 0.0035
+
+EPOCH: [16/150]
+TRAIN LOSS: 0.0804
+VALIDATION LOSS: 0.0822
+Least Validation Loss Yet: 0.0723 [13], Minima attained 3 epochs ago
+Least Training Loss Yet: 0.0804 [16], Minima attained 0 epochs ago
+Val Loss difference: 0.0098
+Train Loss difference: 0.0000
+
+EPOCH: [17/150]
+TRAIN LOSS: 0.0835
+VALIDATION LOSS: 0.2004
+Least Validation Loss Yet: 0.0723 [13], Minima attained 4 epochs ago
+Least Training Loss Yet: 0.0804 [16], Minima attained 1 epochs ago
+Val Loss difference: 0.1281
+Train Loss difference: 0.0031
+
+EPOCH: [18/150]
+TRAIN LOSS: 0.0794
+VALIDATION LOSS: 0.0740
+Least Validation Loss Yet: 0.0723 [13], Minima attained 5 epochs ago
+Least Training Loss Yet: 0.0794 [18], Minima attained 0 epochs ago
+Val Loss difference: 0.0017
+Train Loss difference: 0.0000
+
+EPOCH: [19/150]
+TRAIN LOSS: 0.0922
+VALIDATION LOSS: 0.0791
+Least Validation Loss Yet: 0.0723 [13], Minima attained 6 epochs ago
+Least Training Loss Yet: 0.0794 [18], Minima attained 1 epochs ago
+Val Loss difference: 0.0067
+Train Loss difference: 0.0128
+
+EPOCH: [20/150]
+TRAIN LOSS: 0.0841
+VALIDATION LOSS: 0.0847
+Least Validation Loss Yet: 0.0723 [13], Minima attained 7 epochs ago
+Least Training Loss Yet: 0.0794 [18], Minima attained 2 epochs ago
+Val Loss difference: 0.0124
+Train Loss difference: 0.0047
+
+EPOCH: [21/150]
+TRAIN LOSS: 0.0815
+VALIDATION LOSS: 0.0963
+Least Validation Loss Yet: 0.0723 [13], Minima attained 8 epochs ago
+Least Training Loss Yet: 0.0794 [18], Minima attained 3 epochs ago
+Val Loss difference: 0.0240
+Train Loss difference: 0.0021
+
+EPOCH: [22/150]
+TRAIN LOSS: 0.0767
+VALIDATION LOSS: 0.0729
+Least Validation Loss Yet: 0.0723 [13], Minima attained 9 epochs ago
+Least Training Loss Yet: 0.0767 [22], Minima attained 0 epochs ago
+Val Loss difference: 0.0005
+Train Loss difference: 0.0000
+
+EPOCH: [23/150]
+TRAIN LOSS: 0.0847
+VALIDATION LOSS: 0.1368
+Least Validation Loss Yet: 0.0723 [13], Minima attained 10 epochs ago
+Least Training Loss Yet: 0.0767 [22], Minima attained 1 epochs ago
+Val Loss difference: 0.0645
+Train Loss difference: 0.0080
+
+EPOCH: [24/150]
+TRAIN LOSS: 0.0795
+VALIDATION LOSS: 0.0785
+Least Validation Loss Yet: 0.0723 [13], Minima attained 11 epochs ago
+Least Training Loss Yet: 0.0767 [22], Minima attained 2 epochs ago
+Val Loss difference: 0.0061
+Train Loss difference: 0.0028
+
+EPOCH: [25/150]
+TRAIN LOSS: 0.0797
+VALIDATION LOSS: 0.0730
+Least Validation Loss Yet: 0.0723 [13], Minima attained 12 epochs ago
+Least Training Loss Yet: 0.0767 [22], Minima attained 3 epochs ago
+Val Loss difference: 0.0007
+Train Loss difference: 0.0030
+
+EPOCH: [26/150]
+TRAIN LOSS: 0.0789
+VALIDATION LOSS: 0.3276
+Least Validation Loss Yet: 0.0723 [13], Minima attained 13 epochs ago
+Least Training Loss Yet: 0.0767 [22], Minima attained 4 epochs ago
+Val Loss difference: 0.2552
+Train Loss difference: 0.0022
+
+EPOCH: [27/150]
+TRAIN LOSS: 0.0738
+VALIDATION LOSS: 0.0691
+Least Validation Loss Yet: 0.0691 [27], Minima attained 0 epochs ago
+Least Training Loss Yet: 0.0738 [27], Minima attained 0 epochs ago
+Val Loss difference: 0.0000
+Train Loss difference: 0.0000
+
+EPOCH: [28/150]
+TRAIN LOSS: 0.0726
+VALIDATION LOSS: 0.0769
+Least Validation Loss Yet: 0.0691 [27], Minima attained 1 epochs ago
+Least Training Loss Yet: 0.0726 [28], Minima attained 0 epochs ago
+Val Loss difference: 0.0078
+Train Loss difference: 0.0000
+
+EPOCH: [29/150]
+TRAIN LOSS: 0.0814
+VALIDATION LOSS: 0.0881
+Least Validation Loss Yet: 0.0691 [27], Minima attained 2 epochs ago
+Least Training Loss Yet: 0.0726 [28], Minima attained 1 epochs ago
+Val Loss difference: 0.0190
+Train Loss difference: 0.0089
+
+EPOCH: [30/150]
+TRAIN LOSS: 0.0783
+VALIDATION LOSS: 0.0678
+Least Validation Loss Yet: 0.0678 [30], Minima attained 0 epochs ago
+Least Training Loss Yet: 0.0726 [28], Minima attained 2 epochs ago
+Val Loss difference: 0.0000
+Train Loss difference: 0.0058
+
+EPOCH: [31/150]
+TRAIN LOSS: 0.0773
+VALIDATION LOSS: 0.0802
+Least Validation Loss Yet: 0.0678 [30], Minima attained 1 epochs ago
+Least Training Loss Yet: 0.0726 [28], Minima attained 3 epochs ago
+Val Loss difference: 0.0124
+Train Loss difference: 0.0048
+
+EPOCH: [32/150]
+TRAIN LOSS: 0.0781
+VALIDATION LOSS: 0.0698
+Least Validation Loss Yet: 0.0678 [30], Minima attained 2 epochs ago
+Least Training Loss Yet: 0.0726 [28], Minima attained 4 epochs ago
+Val Loss difference: 0.0020
+Train Loss difference: 0.0055
+
+EPOCH: [33/150]
+TRAIN LOSS: 0.0790
+VALIDATION LOSS: 0.1182
+Least Validation Loss Yet: 0.0678 [30], Minima attained 3 epochs ago
+Least Training Loss Yet: 0.0726 [28], Minima attained 5 epochs ago
+Val Loss difference: 0.0504
+Train Loss difference: 0.0064
+
+EPOCH: [34/150]
+TRAIN LOSS: 0.0825
+VALIDATION LOSS: 0.0925
+Least Validation Loss Yet: 0.0678 [30], Minima attained 4 epochs ago
+Least Training Loss Yet: 0.0726 [28], Minima attained 6 epochs ago
+Val Loss difference: 0.0247
+Train Loss difference: 0.0100
+
+EPOCH: [35/150]
+TRAIN LOSS: 0.0742
+VALIDATION LOSS: 0.0867
+Least Validation Loss Yet: 0.0678 [30], Minima attained 5 epochs ago
+Least Training Loss Yet: 0.0726 [28], Minima attained 7 epochs ago
+Val Loss difference: 0.0188
+Train Loss difference: 0.0017
+
+EPOCH: [36/150]
+TRAIN LOSS: 0.0703
+VALIDATION LOSS: 0.0665
+Least Validation Loss Yet: 0.0665 [36], Minima attained 0 epochs ago
+Least Training Loss Yet: 0.0703 [36], Minima attained 0 epochs ago
+Val Loss difference: 0.0000
+Train Loss difference: 0.0000
+
+EPOCH: [37/150]
+TRAIN LOSS: 0.0760
+VALIDATION LOSS: 0.0673
+Least Validation Loss Yet: 0.0665 [36], Minima attained 1 epochs ago
+Least Training Loss Yet: 0.0703 [36], Minima attained 1 epochs ago
+Val Loss difference: 0.0008
+Train Loss difference: 0.0057
+
+EPOCH: [38/150]
+TRAIN LOSS: 0.0714
+VALIDATION LOSS: 0.0782
+Least Validation Loss Yet: 0.0665 [36], Minima attained 2 epochs ago
+Least Training Loss Yet: 0.0703 [36], Minima attained 2 epochs ago
+Val Loss difference: 0.0117
+Train Loss difference: 0.0011
+
+EPOCH: [39/150]
+TRAIN LOSS: 0.0753
+VALIDATION LOSS: 0.0642
+Least Validation Loss Yet: 0.0642 [39], Minima attained 0 epochs ago
+Least Training Loss Yet: 0.0703 [36], Minima attained 3 epochs ago
+Val Loss difference: 0.0000
+Train Loss difference: 0.0050
+
+EPOCH: [40/150]
+TRAIN LOSS: 0.0815
+VALIDATION LOSS: 0.0697
+Least Validation Loss Yet: 0.0642 [39], Minima attained 1 epochs ago
+Least Training Loss Yet: 0.0703 [36], Minima attained 4 epochs ago
+Val Loss difference: 0.0055
+Train Loss difference: 0.0112
+
+EPOCH: [41/150]
+TRAIN LOSS: 0.0702
+VALIDATION LOSS: 0.0685
+Least Validation Loss Yet: 0.0642 [39], Minima attained 2 epochs ago
+Least Training Loss Yet: 0.0702 [41], Minima attained 0 epochs ago
+Val Loss difference: 0.0043
+Train Loss difference: 0.0000
+
+EPOCH: [42/150]
+TRAIN LOSS: 0.0705
+VALIDATION LOSS: 0.1088
+Least Validation Loss Yet: 0.0642 [39], Minima attained 3 epochs ago
+Least Training Loss Yet: 0.0702 [41], Minima attained 1 epochs ago
+Val Loss difference: 0.0446
+Train Loss difference: 0.0003
+
+EPOCH: [43/150]
+TRAIN LOSS: 0.0685
+VALIDATION LOSS: 0.0731
+Least Validation Loss Yet: 0.0642 [39], Minima attained 4 epochs ago
+Least Training Loss Yet: 0.0685 [43], Minima attained 0 epochs ago
+Val Loss difference: 0.0089
+Train Loss difference: 0.0000
+
+EPOCH: [44/150]
+TRAIN LOSS: 0.0758
+VALIDATION LOSS: 0.0671
+Least Validation Loss Yet: 0.0642 [39], Minima attained 5 epochs ago
+Least Training Loss Yet: 0.0685 [43], Minima attained 1 epochs ago
+Val Loss difference: 0.0029
+Train Loss difference: 0.0073
+
+EPOCH: [45/150]
+TRAIN LOSS: 0.0709
+VALIDATION LOSS: 0.0693
+Least Validation Loss Yet: 0.0642 [39], Minima attained 6 epochs ago
+Least Training Loss Yet: 0.0685 [43], Minima attained 2 epochs ago
+Val Loss difference: 0.0051
+Train Loss difference: 0.0024
+
+EPOCH: [46/150]
+TRAIN LOSS: 0.0694
+VALIDATION LOSS: 0.0710
+Least Validation Loss Yet: 0.0642 [39], Minima attained 7 epochs ago
+Least Training Loss Yet: 0.0685 [43], Minima attained 3 epochs ago
+Val Loss difference: 0.0068
+Train Loss difference: 0.0009
+
+EPOCH: [47/150]
+TRAIN LOSS: 0.0701
+VALIDATION LOSS: 0.0680
+Least Validation Loss Yet: 0.0642 [39], Minima attained 8 epochs ago
+Least Training Loss Yet: 0.0685 [43], Minima attained 4 epochs ago
+Val Loss difference: 0.0038
+Train Loss difference: 0.0016
+
+EPOCH: [48/150]
+TRAIN LOSS: 0.0703
+VALIDATION LOSS: 0.0664
+Least Validation Loss Yet: 0.0642 [39], Minima attained 9 epochs ago
+Least Training Loss Yet: 0.0685 [43], Minima attained 5 epochs ago
+Val Loss difference: 0.0022
+Train Loss difference: 0.0018
+
+EPOCH: [49/150]
+TRAIN LOSS: 0.0697
+VALIDATION LOSS: 0.0741
+Least Validation Loss Yet: 0.0642 [39], Minima attained 10 epochs ago
+Least Training Loss Yet: 0.0685 [43], Minima attained 6 epochs ago
+Val Loss difference: 0.0100
+Train Loss difference: 0.0013
+
+EPOCH: [50/150]
+TRAIN LOSS: 0.0704
+VALIDATION LOSS: 0.0693
+Least Validation Loss Yet: 0.0642 [39], Minima attained 11 epochs ago
+Least Training Loss Yet: 0.0685 [43], Minima attained 7 epochs ago
+Val Loss difference: 0.0051
+Train Loss difference: 0.0019
+
+EPOCH: [51/150]
+TRAIN LOSS: 0.0689
+VALIDATION LOSS: 0.0682
+Least Validation Loss Yet: 0.0642 [39], Minima attained 12 epochs ago
+Least Training Loss Yet: 0.0685 [43], Minima attained 8 epochs ago
+Val Loss difference: 0.0040
+Train Loss difference: 0.0004
+
+EPOCH: [52/150]
+TRAIN LOSS: 0.0673
+VALIDATION LOSS: 0.0727
+Least Validation Loss Yet: 0.0642 [39], Minima attained 13 epochs ago
+Least Training Loss Yet: 0.0673 [52], Minima attained 0 epochs ago
+Val Loss difference: 0.0085
+Train Loss difference: 0.0000
+
+EPOCH: [53/150]
+TRAIN LOSS: 0.0725
+VALIDATION LOSS: 0.0632
+Least Validation Loss Yet: 0.0632 [53], Minima attained 0 epochs ago
+Least Training Loss Yet: 0.0673 [52], Minima attained 1 epochs ago
+Val Loss difference: 0.0000
+Train Loss difference: 0.0052
+
+EPOCH: [54/150]
+TRAIN LOSS: 0.0684
+VALIDATION LOSS: 0.0653
+Least Validation Loss Yet: 0.0632 [53], Minima attained 1 epochs ago
+Least Training Loss Yet: 0.0673 [52], Minima attained 2 epochs ago
+Val Loss difference: 0.0021
+Train Loss difference: 0.0012
+
+EPOCH: [55/150]
+TRAIN LOSS: 0.0745
+VALIDATION LOSS: 0.0656
+Least Validation Loss Yet: 0.0632 [53], Minima attained 2 epochs ago
+Least Training Loss Yet: 0.0673 [52], Minima attained 3 epochs ago
+Val Loss difference: 0.0024
+Train Loss difference: 0.0072
+
+EPOCH: [56/150]
+TRAIN LOSS: 0.0686
+VALIDATION LOSS: 0.0662
+Least Validation Loss Yet: 0.0632 [53], Minima attained 3 epochs ago
+Least Training Loss Yet: 0.0673 [52], Minima attained 4 epochs ago
+Val Loss difference: 0.0030
+Train Loss difference: 0.0013
+
+EPOCH: [57/150]
+TRAIN LOSS: 0.0678
+VALIDATION LOSS: 0.0739
+Least Validation Loss Yet: 0.0632 [53], Minima attained 4 epochs ago
+Least Training Loss Yet: 0.0673 [52], Minima attained 5 epochs ago
+Val Loss difference: 0.0106
+Train Loss difference: 0.0006
+
+EPOCH: [58/150]
+TRAIN LOSS: 0.0703
+VALIDATION LOSS: 0.0757
+Least Validation Loss Yet: 0.0632 [53], Minima attained 5 epochs ago
+Least Training Loss Yet: 0.0673 [52], Minima attained 6 epochs ago
+Val Loss difference: 0.0125
+Train Loss difference: 0.0030
+
+EPOCH: [59/150]
+TRAIN LOSS: 0.0682
+VALIDATION LOSS: 0.0664
+Least Validation Loss Yet: 0.0632 [53], Minima attained 6 epochs ago
+Least Training Loss Yet: 0.0673 [52], Minima attained 7 epochs ago
+Val Loss difference: 0.0032
+Train Loss difference: 0.0009
+
+EPOCH: [60/150]
+TRAIN LOSS: 0.0653
+VALIDATION LOSS: 0.0717
+Least Validation Loss Yet: 0.0632 [53], Minima attained 7 epochs ago
+Least Training Loss Yet: 0.0653 [60], Minima attained 0 epochs ago
+Val Loss difference: 0.0085
+Train Loss difference: 0.0000
+
+EPOCH: [61/150]
+TRAIN LOSS: 0.0686
+VALIDATION LOSS: 0.0669
+Least Validation Loss Yet: 0.0632 [53], Minima attained 8 epochs ago
+Least Training Loss Yet: 0.0653 [60], Minima attained 1 epochs ago
+Val Loss difference: 0.0037
+Train Loss difference: 0.0034
+
+EPOCH: [62/150]
+TRAIN LOSS: 0.0718
+VALIDATION LOSS: 0.0996
+Least Validation Loss Yet: 0.0632 [53], Minima attained 9 epochs ago
+Least Training Loss Yet: 0.0653 [60], Minima attained 2 epochs ago
+Val Loss difference: 0.0363
+Train Loss difference: 0.0065
+
+EPOCH: [63/150]
+TRAIN LOSS: 0.0672
+VALIDATION LOSS: 0.0656
+Least Validation Loss Yet: 0.0632 [53], Minima attained 10 epochs ago
+Least Training Loss Yet: 0.0653 [60], Minima attained 3 epochs ago
+Val Loss difference: 0.0024
+Train Loss difference: 0.0020
+
+EPOCH: [64/150]
+TRAIN LOSS: 0.0702
+VALIDATION LOSS: 0.0788
+Least Validation Loss Yet: 0.0632 [53], Minima attained 11 epochs ago
+Least Training Loss Yet: 0.0653 [60], Minima attained 4 epochs ago
+Val Loss difference: 0.0156
+Train Loss difference: 0.0050
+
+EPOCH: [65/150]
+TRAIN LOSS: 0.0683
+VALIDATION LOSS: 0.0701
+Least Validation Loss Yet: 0.0632 [53], Minima attained 12 epochs ago
+Least Training Loss Yet: 0.0653 [60], Minima attained 5 epochs ago
+Val Loss difference: 0.0069
+Train Loss difference: 0.0030
+
+EPOCH: [66/150]
+TRAIN LOSS: 0.0679
+VALIDATION LOSS: 0.0622
+Least Validation Loss Yet: 0.0622 [66], Minima attained 0 epochs ago
+Least Training Loss Yet: 0.0653 [60], Minima attained 6 epochs ago
+Val Loss difference: 0.0000
+Train Loss difference: 0.0027
+
+EPOCH: [67/150]
+TRAIN LOSS: 0.0667
+VALIDATION LOSS: 0.0711
+Least Validation Loss Yet: 0.0622 [66], Minima attained 1 epochs ago
+Least Training Loss Yet: 0.0653 [60], Minima attained 7 epochs ago
+Val Loss difference: 0.0089
+Train Loss difference: 0.0015
+
+EPOCH: [68/150]
+TRAIN LOSS: 0.0682
+VALIDATION LOSS: 0.0688
+Least Validation Loss Yet: 0.0622 [66], Minima attained 2 epochs ago
+Least Training Loss Yet: 0.0653 [60], Minima attained 8 epochs ago
+Val Loss difference: 0.0066
+Train Loss difference: 0.0029
+
+EPOCH: [69/150]
+TRAIN LOSS: 0.0636
+VALIDATION LOSS: 0.0624
+Least Validation Loss Yet: 0.0622 [66], Minima attained 3 epochs ago
+Least Training Loss Yet: 0.0636 [69], Minima attained 0 epochs ago
+Val Loss difference: 0.0002
+Train Loss difference: 0.0000
+
+EPOCH: [70/150]
+TRAIN LOSS: 0.0674
+VALIDATION LOSS: 0.0657
+Least Validation Loss Yet: 0.0622 [66], Minima attained 4 epochs ago
+Least Training Loss Yet: 0.0636 [69], Minima attained 1 epochs ago
+Val Loss difference: 0.0035
+Train Loss difference: 0.0038
+
+EPOCH: [71/150]
+TRAIN LOSS: 0.0647
+VALIDATION LOSS: 0.0618
+Least Validation Loss Yet: 0.0618 [71], Minima attained 0 epochs ago
+Least Training Loss Yet: 0.0636 [69], Minima attained 2 epochs ago
+Val Loss difference: 0.0000
+Train Loss difference: 0.0011
+
+EPOCH: [72/150]
+TRAIN LOSS: 0.0654
+VALIDATION LOSS: 0.0649
+Least Validation Loss Yet: 0.0618 [71], Minima attained 1 epochs ago
+Least Training Loss Yet: 0.0636 [69], Minima attained 3 epochs ago
+Val Loss difference: 0.0031
+Train Loss difference: 0.0018
+
+EPOCH: [73/150]
+TRAIN LOSS: 0.0716
+VALIDATION LOSS: 0.0628
+Least Validation Loss Yet: 0.0618 [71], Minima attained 2 epochs ago
+Least Training Loss Yet: 0.0636 [69], Minima attained 4 epochs ago
+Val Loss difference: 0.0011
+Train Loss difference: 0.0080
+
+EPOCH: [74/150]
+TRAIN LOSS: 0.0622
+VALIDATION LOSS: 0.0883
+Least Validation Loss Yet: 0.0618 [71], Minima attained 3 epochs ago
+Least Training Loss Yet: 0.0622 [74], Minima attained 0 epochs ago
+Val Loss difference: 0.0265
+Train Loss difference: 0.0000
+
+EPOCH: [75/150]
+TRAIN LOSS: 0.0690
+VALIDATION LOSS: 0.1147
+Least Validation Loss Yet: 0.0618 [71], Minima attained 4 epochs ago
+Least Training Loss Yet: 0.0622 [74], Minima attained 1 epochs ago
+Val Loss difference: 0.0529
+Train Loss difference: 0.0069
+
+EPOCH: [76/150]
+TRAIN LOSS: 0.0670
+VALIDATION LOSS: 0.0784
+Least Validation Loss Yet: 0.0618 [71], Minima attained 5 epochs ago
+Least Training Loss Yet: 0.0622 [74], Minima attained 2 epochs ago
+Val Loss difference: 0.0166
+Train Loss difference: 0.0049
+
+EPOCH: [77/150]
+TRAIN LOSS: 0.0658
+VALIDATION LOSS: 0.0879
+Least Validation Loss Yet: 0.0618 [71], Minima attained 6 epochs ago
+Least Training Loss Yet: 0.0622 [74], Minima attained 3 epochs ago
+Val Loss difference: 0.0261
+Train Loss difference: 0.0036
+
+EPOCH: [78/150]
+TRAIN LOSS: 0.0648
+VALIDATION LOSS: 0.0709
+Least Validation Loss Yet: 0.0618 [71], Minima attained 7 epochs ago
+Least Training Loss Yet: 0.0622 [74], Minima attained 4 epochs ago
+Val Loss difference: 0.0091
+Train Loss difference: 0.0026
+
+EPOCH: [79/150]
+TRAIN LOSS: 0.0618
+VALIDATION LOSS: 0.0771
+Least Validation Loss Yet: 0.0618 [71], Minima attained 8 epochs ago
+Least Training Loss Yet: 0.0618 [79], Minima attained 0 epochs ago
+Val Loss difference: 0.0153
+Train Loss difference: 0.0000
+
+EPOCH: [80/150]
+TRAIN LOSS: 0.0652
+VALIDATION LOSS: 0.0721
+Least Validation Loss Yet: 0.0618 [71], Minima attained 9 epochs ago
+Least Training Loss Yet: 0.0618 [79], Minima attained 1 epochs ago
+Val Loss difference: 0.0103
+Train Loss difference: 0.0034
+
+EPOCH: [81/150]
+TRAIN LOSS: 0.0604
+VALIDATION LOSS: 0.0727
+Least Validation Loss Yet: 0.0618 [71], Minima attained 10 epochs ago
+Least Training Loss Yet: 0.0604 [81], Minima attained 0 epochs ago
+Val Loss difference: 0.0109
+Train Loss difference: 0.0000
+
+EPOCH: [82/150]
+TRAIN LOSS: 0.0648
+VALIDATION LOSS: 0.0615
+Least Validation Loss Yet: 0.0615 [82], Minima attained 0 epochs ago
+Least Training Loss Yet: 0.0604 [81], Minima attained 1 epochs ago
+Val Loss difference: 0.0000
+Train Loss difference: 0.0044
+
+EPOCH: [83/150]
+TRAIN LOSS: 0.0640
+VALIDATION LOSS: 0.0704
+Least Validation Loss Yet: 0.0615 [82], Minima attained 1 epochs ago
+Least Training Loss Yet: 0.0604 [81], Minima attained 2 epochs ago
+Val Loss difference: 0.0089
+Train Loss difference: 0.0036
+
+EPOCH: [84/150]
+TRAIN LOSS: 0.0613
+VALIDATION LOSS: 0.0731
+Least Validation Loss Yet: 0.0615 [82], Minima attained 2 epochs ago
+Least Training Loss Yet: 0.0604 [81], Minima attained 3 epochs ago
+Val Loss difference: 0.0116
+Train Loss difference: 0.0009
+
+EPOCH: [85/150]
+TRAIN LOSS: 0.0586
+VALIDATION LOSS: 0.0614
+Least Validation Loss Yet: 0.0614 [85], Minima attained 0 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 0 epochs ago
+Val Loss difference: 0.0000
+Train Loss difference: 0.0000
+
+EPOCH: [86/150]
+TRAIN LOSS: 0.0619
+VALIDATION LOSS: 0.0609
+Least Validation Loss Yet: 0.0609 [86], Minima attained 0 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 1 epochs ago
+Val Loss difference: 0.0000
+Train Loss difference: 0.0033
+
+EPOCH: [87/150]
+TRAIN LOSS: 0.0617
+VALIDATION LOSS: 0.0693
+Least Validation Loss Yet: 0.0609 [86], Minima attained 1 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 2 epochs ago
+Val Loss difference: 0.0084
+Train Loss difference: 0.0031
+
+EPOCH: [88/150]
+TRAIN LOSS: 0.0615
+VALIDATION LOSS: 0.0661
+Least Validation Loss Yet: 0.0609 [86], Minima attained 2 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 3 epochs ago
+Val Loss difference: 0.0052
+Train Loss difference: 0.0030
+
+EPOCH: [89/150]
+TRAIN LOSS: 0.0640
+VALIDATION LOSS: 0.0617
+Least Validation Loss Yet: 0.0609 [86], Minima attained 3 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 4 epochs ago
+Val Loss difference: 0.0008
+Train Loss difference: 0.0055
+
+EPOCH: [90/150]
+TRAIN LOSS: 0.0624
+VALIDATION LOSS: 0.0618
+Least Validation Loss Yet: 0.0609 [86], Minima attained 4 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 5 epochs ago
+Val Loss difference: 0.0009
+Train Loss difference: 0.0039
+
+EPOCH: [91/150]
+TRAIN LOSS: 0.0613
+VALIDATION LOSS: 0.0618
+Least Validation Loss Yet: 0.0609 [86], Minima attained 5 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 6 epochs ago
+Val Loss difference: 0.0009
+Train Loss difference: 0.0028
+
+EPOCH: [92/150]
+TRAIN LOSS: 0.0616
+VALIDATION LOSS: 0.0694
+Least Validation Loss Yet: 0.0609 [86], Minima attained 6 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 7 epochs ago
+Val Loss difference: 0.0085
+Train Loss difference: 0.0031
+
+EPOCH: [93/150]
+TRAIN LOSS: 0.0628
+VALIDATION LOSS: 0.0614
+Least Validation Loss Yet: 0.0609 [86], Minima attained 7 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 8 epochs ago
+Val Loss difference: 0.0005
+Train Loss difference: 0.0042
+
+EPOCH: [94/150]
+TRAIN LOSS: 0.0609
+VALIDATION LOSS: 0.0659
+Least Validation Loss Yet: 0.0609 [86], Minima attained 8 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 9 epochs ago
+Val Loss difference: 0.0050
+Train Loss difference: 0.0024
+
+EPOCH: [95/150]
+TRAIN LOSS: 0.0646
+VALIDATION LOSS: 0.0630
+Least Validation Loss Yet: 0.0609 [86], Minima attained 9 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 10 epochs ago
+Val Loss difference: 0.0021
+Train Loss difference: 0.0060
+
+EPOCH: [96/150]
+TRAIN LOSS: 0.0647
+VALIDATION LOSS: 0.0603
+Least Validation Loss Yet: 0.0603 [96], Minima attained 0 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 11 epochs ago
+Val Loss difference: 0.0000
+Train Loss difference: 0.0061
+
+EPOCH: [97/150]
+TRAIN LOSS: 0.0640
+VALIDATION LOSS: 0.0663
+Least Validation Loss Yet: 0.0603 [96], Minima attained 1 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 12 epochs ago
+Val Loss difference: 0.0060
+Train Loss difference: 0.0054
+
+EPOCH: [98/150]
+TRAIN LOSS: 0.0626
+VALIDATION LOSS: 0.0623
+Least Validation Loss Yet: 0.0603 [96], Minima attained 2 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 13 epochs ago
+Val Loss difference: 0.0020
+Train Loss difference: 0.0040
+
+EPOCH: [99/150]
+TRAIN LOSS: 0.0605
+VALIDATION LOSS: 0.0661
+Least Validation Loss Yet: 0.0603 [96], Minima attained 3 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 14 epochs ago
+Val Loss difference: 0.0059
+Train Loss difference: 0.0019
+
+EPOCH: [100/150]
+TRAIN LOSS: 0.0651
+VALIDATION LOSS: 0.0691
+Least Validation Loss Yet: 0.0603 [96], Minima attained 4 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 15 epochs ago
+Val Loss difference: 0.0089
+Train Loss difference: 0.0066
+
+EPOCH: [101/150]
+TRAIN LOSS: 0.0605
+VALIDATION LOSS: 0.0619
+Least Validation Loss Yet: 0.0603 [96], Minima attained 5 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 16 epochs ago
+Val Loss difference: 0.0017
+Train Loss difference: 0.0019
+
+EPOCH: [102/150]
+TRAIN LOSS: 0.0598
+VALIDATION LOSS: 0.0616
+Least Validation Loss Yet: 0.0603 [96], Minima attained 6 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 17 epochs ago
+Val Loss difference: 0.0014
+Train Loss difference: 0.0012
+
+EPOCH: [103/150]
+TRAIN LOSS: 0.0612
+VALIDATION LOSS: 0.0615
+Least Validation Loss Yet: 0.0603 [96], Minima attained 7 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 18 epochs ago
+Val Loss difference: 0.0013
+Train Loss difference: 0.0027
+
+EPOCH: [104/150]
+TRAIN LOSS: 0.0609
+VALIDATION LOSS: 0.0724
+Least Validation Loss Yet: 0.0603 [96], Minima attained 8 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 19 epochs ago
+Val Loss difference: 0.0121
+Train Loss difference: 0.0023
+
+EPOCH: [105/150]
+TRAIN LOSS: 0.0592
+VALIDATION LOSS: 0.0615
+Least Validation Loss Yet: 0.0603 [96], Minima attained 9 epochs ago
+Least Training Loss Yet: 0.0586 [85], Minima attained 20 epochs ago
+Val Loss difference: 0.0013
+Train Loss difference: 0.0007
+
+EPOCH: [106/150]
+TRAIN LOSS: 0.0586
+VALIDATION LOSS: 0.0629
+Least Validation Loss Yet: 0.0603 [96], Minima attained 10 epochs ago
+Least Training Loss Yet: 0.0586 [106], Minima attained 0 epochs ago
+Val Loss difference: 0.0026
+Train Loss difference: 0.0000
+
+EPOCH: [107/150]
+TRAIN LOSS: 0.0587
+VALIDATION LOSS: 0.0610
+Least Validation Loss Yet: 0.0603 [96], Minima attained 11 epochs ago
+Least Training Loss Yet: 0.0586 [106], Minima attained 1 epochs ago
+Val Loss difference: 0.0008
+Train Loss difference: 0.0001
+
+EPOCH: [108/150]
+TRAIN LOSS: 0.0598
+VALIDATION LOSS: 0.0599
+Least Validation Loss Yet: 0.0599 [108], Minima attained 0 epochs ago
+Least Training Loss Yet: 0.0586 [106], Minima attained 2 epochs ago
+Val Loss difference: 0.0000
+Train Loss difference: 0.0013
+
+EPOCH: [109/150]
+TRAIN LOSS: 0.0569
+VALIDATION LOSS: 0.0665
+Least Validation Loss Yet: 0.0599 [108], Minima attained 1 epochs ago
+Least Training Loss Yet: 0.0569 [109], Minima attained 0 epochs ago
+Val Loss difference: 0.0067
+Train Loss difference: 0.0000
+
+EPOCH: [110/150]
+TRAIN LOSS: 0.0610
+VALIDATION LOSS: 0.0623
+Least Validation Loss Yet: 0.0599 [108], Minima attained 2 epochs ago
+Least Training Loss Yet: 0.0569 [109], Minima attained 1 epochs ago
+Val Loss difference: 0.0024
+Train Loss difference: 0.0041
+
+EPOCH: [111/150]
+TRAIN LOSS: 0.0591
+VALIDATION LOSS: 0.0598
+Least Validation Loss Yet: 0.0598 [111], Minima attained 0 epochs ago
+Least Training Loss Yet: 0.0569 [109], Minima attained 2 epochs ago
+Val Loss difference: 0.0000
+Train Loss difference: 0.0022
+
+EPOCH: [112/150]
+TRAIN LOSS: 0.0580
+VALIDATION LOSS: 0.0629
+Least Validation Loss Yet: 0.0598 [111], Minima attained 1 epochs ago
+Least Training Loss Yet: 0.0569 [109], Minima attained 3 epochs ago
+Val Loss difference: 0.0031
+Train Loss difference: 0.0011
+
+EPOCH: [113/150]
+TRAIN LOSS: 0.0611
+VALIDATION LOSS: 0.0610
+Least Validation Loss Yet: 0.0598 [111], Minima attained 2 epochs ago
+Least Training Loss Yet: 0.0569 [109], Minima attained 4 epochs ago
+Val Loss difference: 0.0013
+Train Loss difference: 0.0042
+
+EPOCH: [114/150]
+TRAIN LOSS: 0.0640
+VALIDATION LOSS: 0.0656
+Least Validation Loss Yet: 0.0598 [111], Minima attained 3 epochs ago
+Least Training Loss Yet: 0.0569 [109], Minima attained 5 epochs ago
+Val Loss difference: 0.0059
+Train Loss difference: 0.0071
+
+EPOCH: [115/150]
+TRAIN LOSS: 0.0580
+VALIDATION LOSS: 0.0626
+Least Validation Loss Yet: 0.0598 [111], Minima attained 4 epochs ago
+Least Training Loss Yet: 0.0569 [109], Minima attained 6 epochs ago
+Val Loss difference: 0.0028
+Train Loss difference: 0.0011
+
+EPOCH: [116/150]
+TRAIN LOSS: 0.0598
+VALIDATION LOSS: 0.0611
+Least Validation Loss Yet: 0.0598 [111], Minima attained 5 epochs ago
+Least Training Loss Yet: 0.0569 [109], Minima attained 7 epochs ago
+Val Loss difference: 0.0013
+Train Loss difference: 0.0029
+
+EPOCH: [117/150]
+TRAIN LOSS: 0.0586
+VALIDATION LOSS: 0.0627
+Least Validation Loss Yet: 0.0598 [111], Minima attained 6 epochs ago
+Least Training Loss Yet: 0.0569 [109], Minima attained 8 epochs ago
+Val Loss difference: 0.0029
+Train Loss difference: 0.0017
+
+EPOCH: [118/150]
+TRAIN LOSS: 0.0605
+VALIDATION LOSS: 0.0604
+Least Validation Loss Yet: 0.0598 [111], Minima attained 7 epochs ago
+Least Training Loss Yet: 0.0569 [109], Minima attained 9 epochs ago
+Val Loss difference: 0.0007
+Train Loss difference: 0.0036
+
+EPOCH: [119/150]
+TRAIN LOSS: 0.0561
+VALIDATION LOSS: 0.0608
+Least Validation Loss Yet: 0.0598 [111], Minima attained 8 epochs ago
+Least Training Loss Yet: 0.0561 [119], Minima attained 0 epochs ago
+Val Loss difference: 0.0010
+Train Loss difference: 0.0000
+
+EPOCH: [120/150]
+TRAIN LOSS: 0.0574
+VALIDATION LOSS: 0.0618
+Least Validation Loss Yet: 0.0598 [111], Minima attained 9 epochs ago
+Least Training Loss Yet: 0.0561 [119], Minima attained 1 epochs ago
+Val Loss difference: 0.0021
+Train Loss difference: 0.0013
+
+EPOCH: [121/150]
+TRAIN LOSS: 0.0571
+VALIDATION LOSS: 0.0614
+Least Validation Loss Yet: 0.0598 [111], Minima attained 10 epochs ago
+Least Training Loss Yet: 0.0561 [119], Minima attained 2 epochs ago
+Val Loss difference: 0.0016
+Train Loss difference: 0.0011
+
+EPOCH: [122/150]
+TRAIN LOSS: 0.0585
+VALIDATION LOSS: 0.0601
+Least Validation Loss Yet: 0.0598 [111], Minima attained 11 epochs ago
+Least Training Loss Yet: 0.0561 [119], Minima attained 3 epochs ago
+Val Loss difference: 0.0003
+Train Loss difference: 0.0024
+
+EPOCH: [123/150]
+TRAIN LOSS: 0.0545
+VALIDATION LOSS: 0.0621
+Least Validation Loss Yet: 0.0598 [111], Minima attained 12 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 0 epochs ago
+Val Loss difference: 0.0023
+Train Loss difference: 0.0000
+
+EPOCH: [124/150]
+TRAIN LOSS: 0.0589
+VALIDATION LOSS: 0.0593
+Least Validation Loss Yet: 0.0593 [124], Minima attained 0 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 1 epochs ago
+Val Loss difference: 0.0000
+Train Loss difference: 0.0044
+
+EPOCH: [125/150]
+TRAIN LOSS: 0.0587
+VALIDATION LOSS: 0.0598
+Least Validation Loss Yet: 0.0593 [124], Minima attained 1 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 2 epochs ago
+Val Loss difference: 0.0005
+Train Loss difference: 0.0042
+
+EPOCH: [126/150]
+TRAIN LOSS: 0.0560
+VALIDATION LOSS: 0.0627
+Least Validation Loss Yet: 0.0593 [124], Minima attained 2 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 3 epochs ago
+Val Loss difference: 0.0034
+Train Loss difference: 0.0015
+
+EPOCH: [127/150]
+TRAIN LOSS: 0.0578
+VALIDATION LOSS: 0.0605
+Least Validation Loss Yet: 0.0593 [124], Minima attained 3 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 4 epochs ago
+Val Loss difference: 0.0011
+Train Loss difference: 0.0033
+
+EPOCH: [128/150]
+TRAIN LOSS: 0.0587
+VALIDATION LOSS: 0.0597
+Least Validation Loss Yet: 0.0593 [124], Minima attained 4 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 5 epochs ago
+Val Loss difference: 0.0004
+Train Loss difference: 0.0042
+
+EPOCH: [129/150]
+TRAIN LOSS: 0.0603
+VALIDATION LOSS: 0.0601
+Least Validation Loss Yet: 0.0593 [124], Minima attained 5 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 6 epochs ago
+Val Loss difference: 0.0008
+Train Loss difference: 0.0057
+
+EPOCH: [130/150]
+TRAIN LOSS: 0.0570
+VALIDATION LOSS: 0.0603
+Least Validation Loss Yet: 0.0593 [124], Minima attained 6 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 7 epochs ago
+Val Loss difference: 0.0010
+Train Loss difference: 0.0025
+
+EPOCH: [131/150]
+TRAIN LOSS: 0.0584
+VALIDATION LOSS: 0.0609
+Least Validation Loss Yet: 0.0593 [124], Minima attained 7 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 8 epochs ago
+Val Loss difference: 0.0016
+Train Loss difference: 0.0039
+
+EPOCH: [132/150]
+TRAIN LOSS: 0.0590
+VALIDATION LOSS: 0.0602
+Least Validation Loss Yet: 0.0593 [124], Minima attained 8 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 9 epochs ago
+Val Loss difference: 0.0008
+Train Loss difference: 0.0045
+
+EPOCH: [133/150]
+TRAIN LOSS: 0.0573
+VALIDATION LOSS: 0.0603
+Least Validation Loss Yet: 0.0593 [124], Minima attained 9 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 10 epochs ago
+Val Loss difference: 0.0010
+Train Loss difference: 0.0028
+
+EPOCH: [134/150]
+TRAIN LOSS: 0.0600
+VALIDATION LOSS: 0.0602
+Least Validation Loss Yet: 0.0593 [124], Minima attained 10 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 11 epochs ago
+Val Loss difference: 0.0008
+Train Loss difference: 0.0054
+
+EPOCH: [135/150]
+TRAIN LOSS: 0.0569
+VALIDATION LOSS: 0.0601
+Least Validation Loss Yet: 0.0593 [124], Minima attained 11 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 12 epochs ago
+Val Loss difference: 0.0008
+Train Loss difference: 0.0024
+
+EPOCH: [136/150]
+TRAIN LOSS: 0.0562
+VALIDATION LOSS: 0.0596
+Least Validation Loss Yet: 0.0593 [124], Minima attained 12 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 13 epochs ago
+Val Loss difference: 0.0003
+Train Loss difference: 0.0017
+
+EPOCH: [137/150]
+TRAIN LOSS: 0.0591
+VALIDATION LOSS: 0.0596
+Least Validation Loss Yet: 0.0593 [124], Minima attained 13 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 14 epochs ago
+Val Loss difference: 0.0003
+Train Loss difference: 0.0046
+
+EPOCH: [138/150]
+TRAIN LOSS: 0.0545
+VALIDATION LOSS: 0.0600
+Least Validation Loss Yet: 0.0593 [124], Minima attained 14 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 15 epochs ago
+Val Loss difference: 0.0007
+Train Loss difference: 0.0000
+
+EPOCH: [139/150]
+TRAIN LOSS: 0.0562
+VALIDATION LOSS: 0.0603
+Least Validation Loss Yet: 0.0593 [124], Minima attained 15 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 16 epochs ago
+Val Loss difference: 0.0010
+Train Loss difference: 0.0016
+
+EPOCH: [140/150]
+TRAIN LOSS: 0.0587
+VALIDATION LOSS: 0.0595
+Least Validation Loss Yet: 0.0593 [124], Minima attained 16 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 17 epochs ago
+Val Loss difference: 0.0002
+Train Loss difference: 0.0041
+
+EPOCH: [141/150]
+TRAIN LOSS: 0.0585
+VALIDATION LOSS: 0.0600
+Least Validation Loss Yet: 0.0593 [124], Minima attained 17 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 18 epochs ago
+Val Loss difference: 0.0007
+Train Loss difference: 0.0040
+
+EPOCH: [142/150]
+TRAIN LOSS: 0.0564
+VALIDATION LOSS: 0.0601
+Least Validation Loss Yet: 0.0593 [124], Minima attained 18 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 19 epochs ago
+Val Loss difference: 0.0008
+Train Loss difference: 0.0019
+
+EPOCH: [143/150]
+TRAIN LOSS: 0.0575
+VALIDATION LOSS: 0.0595
+Least Validation Loss Yet: 0.0593 [124], Minima attained 19 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 20 epochs ago
+Val Loss difference: 0.0002
+Train Loss difference: 0.0030
+
+EPOCH: [144/150]
+TRAIN LOSS: 0.0547
+VALIDATION LOSS: 0.0593
+Least Validation Loss Yet: 0.0593 [144], Minima attained 0 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 21 epochs ago
+Val Loss difference: 0.0000
+Train Loss difference: 0.0001
+
+EPOCH: [145/150]
+TRAIN LOSS: 0.0593
+VALIDATION LOSS: 0.0597
+Least Validation Loss Yet: 0.0593 [144], Minima attained 1 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 22 epochs ago
+Val Loss difference: 0.0005
+Train Loss difference: 0.0047
+
+EPOCH: [146/150]
+TRAIN LOSS: 0.0595
+VALIDATION LOSS: 0.0598
+Least Validation Loss Yet: 0.0593 [144], Minima attained 2 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 23 epochs ago
+Val Loss difference: 0.0006
+Train Loss difference: 0.0050
+
+EPOCH: [147/150]
+TRAIN LOSS: 0.0585
+VALIDATION LOSS: 0.0594
+Least Validation Loss Yet: 0.0593 [144], Minima attained 3 epochs ago
+Least Training Loss Yet: 0.0545 [123], Minima attained 24 epochs ago
+Val Loss difference: 0.0001
+Train Loss difference: 0.0040
+
+EPOCH: [148/150]
+TRAIN LOSS: 0.0542
+VALIDATION LOSS: 0.0595
+Least Validation Loss Yet: 0.0593 [144], Minima attained 4 epochs ago
+Least Training Loss Yet: 0.0542 [148], Minima attained 0 epochs ago
+Val Loss difference: 0.0002
+Train Loss difference: 0.0000
+
+EPOCH: [149/150]
+TRAIN LOSS: 0.0566
+VALIDATION LOSS: 0.0596
+Least Validation Loss Yet: 0.0593 [144], Minima attained 5 epochs ago
+Least Training Loss Yet: 0.0542 [148], Minima attained 1 epochs ago
+Val Loss difference: 0.0003
+Train Loss difference: 0.0024
+
+EPOCH: [150/150]
+TRAIN LOSS: 0.0591
+VALIDATION LOSS: 0.0594
+Least Validation Loss Yet: 0.0593 [144], Minima attained 6 epochs ago
+Least Training Loss Yet: 0.0542 [148], Minima attained 2 epochs ago
+Val Loss difference: 0.0001
+Train Loss difference: 0.0049

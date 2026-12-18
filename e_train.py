@@ -1,9 +1,13 @@
 from a_imports import *
 
+# Same seed --> same starting weights, same shuffling, same augmentation --> a run can be repeated
+torch.manual_seed(i_configs.SEED)
+np.random.seed(i_configs.SEED)
+
 
 # Get all the data from manifest
 rows = read_manifest(i_configs.MANIFEST)
-train_rows, val_rows, test_rows = split(rows)
+train_rows, val_rows, test_rows = split_for_run(rows, i_configs.PHASE, i_configs.FOLD, i_configs.K_FOLDS)
 
 # Make dataset and data loaders
 train_dataset = dataset(train_rows, i_configs.DATA_DIR, augment = True)
@@ -18,8 +22,12 @@ model = CNN().to(i_configs.DEVICE)
 # Using Smooth L1 Loss criterion 
 criterion = nn.SmoothL1Loss()
 
-# Using Adam Optimizer 
-optimizer = torch.optim.Adam(model.parameters(), lr=i_configs.LR, weight_decay=i_configs.WEIGHT_DECAY)
+# Using AdamW Optimizer
+# AdamW = Adam with weight decay applied straight to the weights (Loshchilov & Hutter 2019), plain Adam mixes it into the gradient and weakens it
+optimizer = torch.optim.AdamW(model.parameters(), lr = i_configs.LR, weight_decay = i_configs.WEIGHT_DECAY)
+
+# Cosine schedule: learning rate slides smoothly from LR to ~0 over the run --> big steps early, fine steps late
+scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max = i_configs.EPOCHS) if i_configs.SCHEDULER == "cosine" else None
 
 # Make the checkpoint dir
 os.makedirs(i_configs.CKPT_DIR, exist_ok = True)
@@ -41,7 +49,7 @@ with open(experiment_parameters_path, "w") as f:
     f.write(f"Date: {time.strftime('%Y-%m-%d %H:%M')}\n")
     f.write(f"Data Used: {os.path.basename(i_configs.DATA_DIR)}\n\n")
 
-    f.write(f"Samples:\n   Train fraction = {i_configs.TRAIN_FRAC}\n   Val fraction = {i_configs.VAL_FRAC}\n   Test fraction = {1 - i_configs.TRAIN_FRAC - i_configs.VAL_FRAC}\n\n")
+    f.write(f"Data split (v4, see SPLITS.md):\n   Phase = {i_configs.PHASE} (liquid = Gamma < {MARGIN} Gamma_m)\n   Test fold = {i_configs.FOLD} of {i_configs.K_FOLDS}\n   Samples train / val / test = {len(train_rows)} / {len(val_rows)} / {len(test_rows)}\n\n")
     f.write("Rasterization Parameters:\n")
     f.write(f"Resolution   = {i_configs.RESOLUTION}\n")
     f.write(f"Sigma        = {i_configs.BLOB_SIGMA}\n")
@@ -51,7 +59,8 @@ with open(experiment_parameters_path, "w") as f:
     f.write(f"Batch Size    = {i_configs.BATCH_SIZE}\n")
     f.write(f"Learning Rate = {i_configs.LR}\n")
     f.write(f"Weight Decay  = {i_configs.WEIGHT_DECAY}\n")
-    f.write(f"Epochs        = {i_configs.EPOCHS}\n\n")
+    f.write(f"Epochs        = {i_configs.EPOCHS} (max)\n")
+    f.write(f"Optimizer     = AdamW, scheduler = {i_configs.SCHEDULER}, early stopping patience = {i_configs.PATIENCE}, seed = {i_configs.SEED}\n\n")
     
     f.write("Model Parameters:\n")
     f.write(f"Kernel Size    = {i_configs.KERNEL_SIZE}\n")
@@ -183,6 +192,17 @@ for epochs in range(i_configs.EPOCHS):
     # Write every print to training.txt file aswell for experiment record
     with open(LOG_PATH, "a") as f:
         f.write(report + "\n")
+
+    if scheduler is not None:
+        scheduler.step()
+
+    # Early stopping: no val improvement for PATIENCE epochs --> more epochs only overfit, stop (best checkpoint is already saved)
+    if i_configs.PATIENCE > 0 and epochs + 1 - best_val_epoch >= i_configs.PATIENCE:
+        stop_note = f"\nEARLY STOP at epoch {epochs+1}: no val improvement for {i_configs.PATIENCE} epochs, best epoch = {best_val_epoch}"
+        print(stop_note)
+        with open(LOG_PATH, "a") as f:
+            f.write(stop_note + "\n")
+        break
 
 
 # Plotting the loss curves for train and val losses

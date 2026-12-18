@@ -15,5 +15,6 @@ import argparse
 
 import i_configs
 from d_model import CNN
-from c_dataset import read_manifest, split, dataset, decode, encode
+from c_dataset import read_manifest, dataset, decode, encode
+from j_folds import split_for_run, MARGIN
 
