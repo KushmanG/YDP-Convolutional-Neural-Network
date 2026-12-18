@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+datasets/
+.DS_Store
+checkpoints/
+/aLegacyCode/

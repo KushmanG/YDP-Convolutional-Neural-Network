@@ -1,0 +1,9 @@
+1. The Field of Inference for Kappa is far different compared to that of Gamma, one variable tuned for Gamma
+   affects the accuracy of Kappa
+
+Decision: 
+    Make a 2 stage heirarchial CNN, due to good current predictions for Gamma, the current architecture will be
+    used as a baseline and be improved till the following conditions
+
+    1. Change in R2 for Gamma < 0.1 for each edit
+    2. Callibration Share < 5%

@@ -1,0 +1,24 @@
+Experiment: 
+
+Date: 2026-08-25 13:09
+
+
+ =============================== CNN Metrics =============================== 
+Gamma:       Mean Average Error = 18.637489, Root Mean Square Error = 39.242859, Coefficient of Determination = 0.761115
+             Squared Correlation = 0.867224, Callibration Share = 0.444185
+Log(Gamma):  Mean Average Error = 0.127493, Root Mean Square Error = 0.155171, Coefficient of Determination = 0.948313
+             Squared Correlation = 0.956396, Callibration Share = 0.156391
+============================================================================== 
+ Per Sample Inference Time: 0.000328 seconds
+
+===== Gamma error vs kappa (median |dlog10 G|) =====
+  kappa = 1.222   n =  20   median = 0.1790
+  kappa = 1.444   n =  40   median = 0.1692
+  kappa = 1.667   n =  40   median = 0.1120
+  kappa = 1.889   n =  40   median = 0.0633
+  kappa = 2.111   n =  40   median = 0.0928
+  kappa = 2.333   n =  40   median = 0.1085
+  kappa = 2.556   n =  40   median = 0.2055
+  kappa = 2.778   n =  20   median = 0.1006
+  kappa = 3.000   n =  20   median = 0.1396
+=============================================================================================================

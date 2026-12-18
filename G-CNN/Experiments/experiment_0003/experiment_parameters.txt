@@ -1,0 +1,44 @@
+Experiment: experiment_0003
+Performed using mps device
+Date: 2026-08-25 11:56
+Data Used: data_2000pts
+
+Samples:
+   Train fraction = 0.7
+   Val fraction = 0.15
+   Test fraction = 0.15000000000000005
+
+Rasterization Parameters:
+Resolution   = 128
+Sigma        = 1.0
+Normalize    = True
+
+Training Parameters:
+Batch Size    = 16
+Learning Rate = 0.001
+Weight Decay  = 0.0001
+Epochs        = 400
+
+Model Parameters:
+Kernel Size    = 3
+Padding        = 1
+Pooling Matrix = 2
+Dropout Rate   = 0.3
+
+Number of Inputs and Outputs for each Convolutional Layer:
+Number of inputs for first convolutional layer = 1
+Number of outputs for first convolutional layer = 16
+Number of inputs for second convolutional layer = 16
+Number of outputs for second convolutional layer = 32
+Number of inputs for third convolutional layer = 32
+Number of outputs for third convolutional layer = 64
+
+NOTE:
+1. The number of inputs for the first convolutional layer is 1 because the input images are grayscale (single channel).
+2. The input size for each Batch Normalization layer is equal to the number of output channels from the previous convolutional layer.
+
+Number of Inputs and Outputs for each Linear Layer:
+Number of inputs for first linear layer = 64
+Number of outputs for first linear layer = 64
+Number of inputs for second linear layer = 64
+Number of outputs for second linear layer = 1

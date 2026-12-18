@@ -1,0 +1,9 @@
+{
+ "method": "CNN_gamma_only",
+ "fold": 3,
+ "ms_per_snapshot": 4.851625009905547,
+ "n_timed": 200,
+ "how": "raw positions -> rasterize -> CNN -> prediction, batch 1, CPU, 1 thread",
+ "machine": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+ "processor": "arm"
+}
